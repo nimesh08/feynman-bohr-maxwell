@@ -70,25 +70,42 @@ def resolve_braket_target(
     return (f"arn:aws:braket:::device/qpu/{target_chip}", "us-east-1")
 
 
+def _resolve_num_clbits(
+    source_text: str, manifest: dict[str, Any], default_bits: int = 1
+) -> int:
+    """Resolve classical bit register width from QASM declarations or manifest metadata."""
+    m_c = re.search(r"bit\[(\d+)\]\s+c\s*;", source_text)
+    if m_c:
+        return max(1, int(m_c.group(1)))
+    m_creg = re.search(r"creg\s+c\[(\d+)\]\s*;", source_text)
+    if m_creg:
+        return max(1, int(m_creg.group(1)))
+    if manifest.get("num_clbits") is not None:
+        return max(1, int(manifest["num_clbits"]))
+    return max(1, int(manifest.get("logical_qubits", default_bits)))
+
+
 def _prepare_sv1_openqasm(
-    source_text: str, manifest: dict[str, Any]
+    source_text: str, manifest: dict[str, Any] | None = None
 ) -> tuple[str, list[int]]:
     """Normalize physical/verbatim or stdgates OpenQASM 3.0 into AWS Braket SV1 OpenQASM 3.0."""
+    if manifest is None:
+        manifest = {}
     text = source_text
     phys_tokens = [int(m.group(1)) for m in re.finditer(r"\$(\d+)", text)]
+    phys_to_idx: dict[int, int] = {}
     if phys_tokens:
         unique_phys = sorted(set(phys_tokens))
         phys_to_idx = {p: idx for idx, p in enumerate(unique_phys)}
         num_q = max(1, len(unique_phys))
         text = re.sub(r"\$(\d+)", lambda m: f"q[{phys_to_idx[int(m.group(1))]}]", text)
     else:
-        m_q = re.search(r"qubit\[(\d+)\]\s+q\s*;", text)
+        m_q = re.search(r"qubit\[(\d+)\]\s+q\s*;", text) or re.search(
+            r"qreg\s+q\[(\d+)\]\s*;", text
+        )
         num_q = int(m_q.group(1)) if m_q else max(1, int(manifest.get("logical_qubits", 1)))
 
-    m_c = re.search(r"bit\[(\d+)\]\s+c\s*;", text)
-    num_clbits = (
-        int(m_c.group(1)) if m_c else max(1, int(manifest.get("logical_qubits", num_q)))
-    )
+    num_clbits = _resolve_num_clbits(text, manifest, default_bits=num_q)
 
     clbit_to_qubit: dict[int, int] = {}
     for m_meas in re.finditer(r"c\[(\d+)\]\s*=\s*measure\s+q\[(\d+)\]\s*;", text):
@@ -96,9 +113,21 @@ def _prepare_sv1_openqasm(
     for m_meas2 in re.finditer(r"measure\s+q\[(\d+)\]\s*->\s*c\[(\d+)\]\s*;", text):
         clbit_to_qubit[int(m_meas2.group(2))] = int(m_meas2.group(1))
 
-    clbit_qubit_map = [
-        clbit_to_qubit.get(b, min(b, num_q - 1)) for b in range(num_clbits)
-    ]
+    if not clbit_to_qubit and isinstance(manifest.get("measured_bits"), list):
+        base = int(manifest.get("index_base", 0))
+        for entry in manifest["measured_bits"]:
+            if isinstance(entry, dict) and "clbit" in entry and "physical_qubit" in entry:
+                b_idx = int(entry["clbit"])
+                p_tok = int(entry["physical_qubit"]) + base
+                if p_tok in phys_to_idx:
+                    clbit_to_qubit[b_idx] = phys_to_idx[p_tok]
+                elif int(entry["physical_qubit"]) < num_q:
+                    clbit_to_qubit[b_idx] = int(entry["physical_qubit"])
+
+    if clbit_to_qubit:
+        clbit_qubit_map = [clbit_to_qubit.get(b, -1) for b in range(num_clbits)]
+    else:
+        clbit_qubit_map = [b if b < num_q else -1 for b in range(num_clbits)]
 
     body_lines: list[str] = []
     for raw_line in text.splitlines():
@@ -119,7 +148,7 @@ def _prepare_sv1_openqasm(
             continue
 
         m_prx = re.match(
-            r"^(?:prx|r|u1q)\(\s*([^,]+)\s*,\s*([^)]+)\s*\)\s+(q\[\d+\])\s*;$",
+            r"^(?:prx|r|u1q|U1q)\(\s*([^,]+)\s*,\s*([^)]+)\s*\)\s+(q\[\d+\])\s*;$",
             s,
         )
         if m_prx:
@@ -135,7 +164,7 @@ def _prepare_sv1_openqasm(
             continue
 
         m_u3 = re.match(
-            r"^u3\(\s*([^,]+)\s*,\s*([^,]+)\s*,\s*([^)]+)\s*\)\s+(q\[\d+\])\s*;$",
+            r"^(?:u3|u)\(\s*([^,]+)\s*,\s*([^,]+)\s*,\s*([^)]+)\s*\)\s+(q\[\d+\])\s*;$",
             s,
         )
         if m_u3:
@@ -155,9 +184,17 @@ def _prepare_sv1_openqasm(
             body_lines.append(f"rx(1.5707963267948966) {m_sx.group(1)};")
             continue
 
+        m_sxdg = re.match(r"^sxdg\s+(q\[\d+\])\s*;$", s)
+        if m_sxdg:
+            body_lines.append(f"rx(-1.5707963267948966) {m_sxdg.group(1)};")
+            continue
+
         s = re.sub(r"^rxx\(", "xx(", s)
+        s = re.sub(r"^ryy\(", "yy(", s)
         s = re.sub(r"^rzz\(", "zz(", s)
         s = re.sub(r"^cx\b", "cnot", s)
+        s = re.sub(r"^sdg\b", "si", s)
+        s = re.sub(r"^tdg\b", "ti", s)
         s = re.sub(r"^id\b", "i", s)
         body_lines.append(s)
 
@@ -172,12 +209,22 @@ def _prepare_sv1_openqasm(
 
 
 def _extract_qpu_clbit_phys_map(
-    source_text: str, num_clbits: int
+    source_text: str, num_clbits: int, manifest: dict[str, Any] | None = None
 ) -> dict[int, int]:
-    """Extract mapping `b -> physical_qubit` from `c[b] = measure $p;` lines."""
+    """Extract mapping `b -> physical_qubit` from `c[b] = measure $p;` lines or manifest."""
     mapping: dict[int, int] = {}
     for m in re.finditer(r"c\[(\d+)\]\s*=\s*measure\s+\$(\d+)\s*;", source_text):
         mapping[int(m.group(1))] = int(m.group(2))
+    if not mapping:
+        for m_q in re.finditer(r"c\[(\d+)\]\s*=\s*measure\s+q\[(\d+)\]\s*;", source_text):
+            mapping[int(m_q.group(1))] = int(m_q.group(2))
+        for m_q2 in re.finditer(r"measure\s+q\[(\d+)\]\s*->\s*c\[(\d+)\]\s*;", source_text):
+            mapping[int(m_q2.group(2))] = int(m_q2.group(1))
+    if not mapping and manifest and isinstance(manifest.get("measured_bits"), list):
+        base = int(manifest.get("index_base", 0))
+        for entry in manifest["measured_bits"]:
+            if isinstance(entry, dict) and "clbit" in entry and "physical_qubit" in entry:
+                mapping[int(entry["clbit"])] = int(entry["physical_qubit"]) + base
     return mapping
 
 
@@ -489,12 +536,7 @@ class BraketAdapter(BaseVerbatimAdapter):
         )
         s3_prefix = f"fbm-tasks/{gate_result.target_chip}/{gate_result.computed_sha256[:12]}"
 
-        m_c = re.search(r"bit\[(\d+)\]\s+c\s*;", source_text)
-        num_clbits = (
-            int(m_c.group(1))
-            if m_c
-            else max(1, int(gate_result.manifest.get("logical_qubits", 1)))
-        )
+        num_clbits = _resolve_num_clbits(source_text, gate_result.manifest)
 
         is_ahs = dialect in ("quera_ahs", "ahs-json", "ahs_json") or device_arn.endswith(
             "/Aquila"
@@ -506,6 +548,22 @@ class BraketAdapter(BaseVerbatimAdapter):
 
         if is_ahs:
             action_str = source_text
+            mb_list = gate_result.manifest.get("measured_bits")
+            init_layout = gate_result.manifest.get("initial_layout")
+            if isinstance(mb_list, list) and mb_list and isinstance(init_layout, list) and init_layout:
+                layout_ints = [int(p) for p in init_layout]
+                mb_map = {
+                    int(e["clbit"]): int(e["physical_qubit"])
+                    for e in mb_list
+                    if isinstance(e, dict) and "clbit" in e and "physical_qubit" in e
+                }
+                if mb_map:
+                    clbit_qubit_map = [
+                        layout_ints.index(mb_map[b])
+                        if (b in mb_map and mb_map[b] in layout_ints)
+                        else -1
+                        for b in range(num_clbits)
+                    ]
         elif is_simulator:
             sv1_qasm, clbit_qubit_map = _prepare_sv1_openqasm(
                 source_text, gate_result.manifest
@@ -521,7 +579,9 @@ class BraketAdapter(BaseVerbatimAdapter):
                 }
             )
         else:
-            clbit_phys_map = _extract_qpu_clbit_phys_map(source_text, num_clbits)
+            clbit_phys_map = _extract_qpu_clbit_phys_map(
+                source_text, num_clbits, gate_result.manifest
+            )
             action_str = json.dumps(
                 {
                     "braketSchemaHeader": {
@@ -644,11 +704,19 @@ class BraketAdapter(BaseVerbatimAdapter):
                 post_seq = shot.get("shotResult", {}).get("postSequence", [])
                 if post_seq:
                     # In Braket AHS, postSequence 1 = ground state |0>, 0 = Rydberg state |1>
-                    bits = "".join(
-                        "0" if int(v) == 1 else "1" for v in post_seq[:num_clbits]
-                    )
-                    if len(bits) < num_clbits:
-                        bits = bits.ljust(num_clbits, "0")
+                    if clbit_qubit_map and len(clbit_qubit_map) == num_clbits:
+                        bits = "".join(
+                            "0"
+                            if (idx < 0 or idx >= len(post_seq) or int(post_seq[idx]) == 1)
+                            else "1"
+                            for idx in clbit_qubit_map
+                        )
+                    else:
+                        bits = "".join(
+                            "0" if int(v) == 1 else "1" for v in post_seq[:num_clbits]
+                        )
+                        if len(bits) < num_clbits:
+                            bits = bits.ljust(num_clbits, "0")
                     counts[bits] = counts.get(bits, 0) + 1
             if counts:
                 return canonicalize_counts(
@@ -660,23 +728,36 @@ class BraketAdapter(BaseVerbatimAdapter):
             col_indices: list[int] | None = None
             if is_simulator:
                 col_indices = clbit_qubit_map
-            elif (
-                isinstance(measured_qubits, list)
-                and clbit_phys_map
-                and len(clbit_phys_map) == num_clbits
-            ):
-                mq_list = [int(q) for q in measured_qubits]
-                phys_vals = [clbit_phys_map[b] for b in range(num_clbits)]
-                if set(phys_vals).issubset(set(mq_list)):
-                    col_indices = [mq_list.index(p) for p in phys_vals]
-                elif {p - 1 for p in phys_vals}.issubset(set(mq_list)):
-                    col_indices = [mq_list.index(p - 1) for p in phys_vals]
+            elif clbit_phys_map:
+                phys_vals = list(clbit_phys_map.values())
+                if isinstance(measured_qubits, list) and measured_qubits:
+                    mq_list = [int(q) for q in measured_qubits]
+                    if set(phys_vals).issubset(set(mq_list)):
+                        col_indices = [
+                            mq_list.index(clbit_phys_map[b]) if b in clbit_phys_map else -1
+                            for b in range(num_clbits)
+                        ]
+                    elif {p - 1 for p in phys_vals}.issubset(set(mq_list)):
+                        col_indices = [
+                            mq_list.index(clbit_phys_map[b] - 1) if b in clbit_phys_map else -1
+                            for b in range(num_clbits)
+                        ]
+                else:
+                    sorted_phys = sorted(set(phys_vals))
+                    col_indices = [
+                        sorted_phys.index(clbit_phys_map[b]) if b in clbit_phys_map else -1
+                        for b in range(num_clbits)
+                    ]
 
             for shot in measurements:
                 if not isinstance(shot, list):
                     continue
-                if col_indices is not None and all(0 <= idx < len(shot) for idx in col_indices):
-                    bits = "".join(str(int(shot[idx])) for idx in col_indices)
+                if col_indices is not None and all(
+                    idx == -1 or 0 <= idx < len(shot) for idx in col_indices
+                ):
+                    bits = "".join(
+                        "0" if idx < 0 else str(int(shot[idx])) for idx in col_indices
+                    )
                 else:
                     bits = "".join(str(int(b)) for b in shot[:num_clbits])
                     if len(bits) < num_clbits:

@@ -305,3 +305,103 @@ def test_braket_live_boto3_submission_completed_and_queued(monkeypatch: pytest.M
     assert rec_queued.histogram.counts == {}
     assert rec_queued.metadata["queue_info"]["position"] == "1"
 
+
+def test_braket_non_contiguous_clbits_and_partial_measurement_width() -> None:
+    from maxwell.emit.qasm_emitters import emit_qasm3_braket
+    from maxwell.ir import MaxwellInst, MaxwellProgram
+    from maxwell_submit.adapters import (
+        BraketAdapter,
+        _extract_qpu_clbit_phys_map,
+        _prepare_sv1_openqasm,
+        _resolve_num_clbits,
+    )
+
+    # 1. Non-contiguous classical bit measurements: c[0] and c[2] measured, c[1] unmeasured
+    sparse_qasm = (
+        "OPENQASM 3.0;\n"
+        "bit[3] c;\n"
+        "#pragma braket verbatim\n"
+        "box {\n"
+        "  prx(3.141592654, 0) $1;\n"
+        "  prx(3.141592654, 0) $4;\n"
+        "}\n"
+        "c[0] = measure $1;\n"
+        "c[2] = measure $4;\n"
+    )
+    sv1_qasm, clbit_map = _prepare_sv1_openqasm(
+        sparse_qasm, {"logical_qubits": 2, "num_clbits": 3}
+    )
+    assert clbit_map == [0, -1, 1]
+
+    adapter = BraketAdapter()
+    hist_sv1 = adapter._parse_braket_result(
+        result_data={"measurements": [[1, 1], [1, 0]], "measuredQubits": [0, 1]},
+        num_clbits=3,
+        shots=2,
+        is_ahs=False,
+        is_simulator=True,
+        clbit_qubit_map=clbit_map,
+        clbit_phys_map={},
+    )
+    assert hist_sv1.counts == {"101": 1, "100": 1}
+
+    phys_map = _extract_qpu_clbit_phys_map(sparse_qasm, 3)
+    assert phys_map == {0: 1, 2: 4}
+    hist_qpu = adapter._parse_braket_result(
+        result_data={"measurements": [[1, 1], [0, 1]], "measuredQubits": [0, 3]},
+        num_clbits=3,
+        shots=2,
+        is_ahs=False,
+        is_simulator=False,
+        clbit_qubit_map=[],
+        clbit_phys_map=phys_map,
+    )
+    assert hist_qpu.counts == {"101": 1, "001": 1}
+
+    # 2. num_clbits != logical_qubits (e.g. 5-qubit BV with 4 classical bits on AHS and QASM2)
+    ahs_manifest = {
+        "logical_qubits": 5,
+        "num_clbits": 4,
+        "initial_layout": [0, 1, 2, 3, 4],
+        "measured_bits": [
+            {"clbit": 0, "physical_qubit": 0, "logical_qubit": 0},
+            {"clbit": 1, "physical_qubit": 1, "logical_qubit": 1},
+            {"clbit": 2, "physical_qubit": 2, "logical_qubit": 2},
+            {"clbit": 3, "physical_qubit": 3, "logical_qubit": 3},
+        ],
+    }
+    assert _resolve_num_clbits("{}", ahs_manifest) == 4
+    hist_ahs = adapter._parse_braket_result(
+        result_data={
+            "measurements": [
+                {"shotResult": {"preSequence": [1, 1, 1, 1, 1], "postSequence": [0, 1, 0, 0, 0]}}
+            ]
+        },
+        num_clbits=4,
+        shots=1,
+        is_ahs=True,
+        is_simulator=False,
+        clbit_qubit_map=[0, 1, 2, 3],
+        clbit_phys_map={},
+    )
+    assert hist_ahs.counts == {"1011": 1}
+
+    # 3. Braket emitter formatting for ms(phi0, phi1, theta), parameterless zz, and Rigetti rx
+    prog_aria = MaxwellProgram(
+        target_chip="ionq_aria_1",
+        num_qubits=2,
+        num_clbits=2,
+        instructions=[
+            MaxwellInst(gate="ms", qubits=[0, 1], params=[-1.5707963267948966, 0.0, 0.0]),
+            MaxwellInst(gate="zz", qubits=[0, 1], params=[]),
+            MaxwellInst(gate="rx", qubits=[0], params=[1.5707963267948966]),
+            MaxwellInst(gate="measure", qubits=[0], clbits=[0]),
+            MaxwellInst(gate="measure", qubits=[1], clbits=[1]),
+        ],
+    )
+    qasm_braket = emit_qasm3_braket(prog_aria)
+    assert "ms(3.141592654, 0, 1.570796327) $0, $1;" in qasm_braket
+    assert "zz(1.570796327) $0, $1;" in qasm_braket
+    assert "rx(1.570796326794897) $0;" in qasm_braket
+
+

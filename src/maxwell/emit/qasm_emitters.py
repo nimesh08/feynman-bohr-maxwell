@@ -176,7 +176,25 @@ def emit_qasm3_braket(program: MaxwellProgram, chip: ChipRecord | None = None) -
                 if abs(phi) < 1e-12 or abs(phi - two_pi) < 1e-12:
                     phi = 0.0
                 params = [theta, phi]
-            p_str = f"({', '.join(_fmt_num(p) for p in params)})" if params else ""
+            elif bg == "ms" and len(params) == 3:
+                theta, phi0, phi1 = params[0], params[1], params[2]
+                if theta < 0:
+                    theta = -theta
+                    phi0 = phi0 + math.pi
+                two_pi = 2.0 * math.pi
+                phi0 = phi0 % two_pi
+                if abs(phi0) < 1e-12 or abs(phi0 - two_pi) < 1e-12:
+                    phi0 = 0.0
+                phi1 = phi1 % two_pi
+                if abs(phi1) < 1e-12 or abs(phi1 - two_pi) < 1e-12:
+                    phi1 = 0.0
+                params = [phi0, phi1, theta]
+            elif bg == "zz" and not params:
+                params = [math.pi / 2.0]
+            if bg == "rx":
+                p_str = f"({', '.join(f'{p:.16g}' for p in params)})" if params else ""
+            else:
+                p_str = f"({', '.join(_fmt_num(p) for p in params)})" if params else ""
             box_lines.append(f"  {bg}{p_str} {', '.join(q_args)};")
 
     meas_lines = [line for _, line in sorted(meas_pairs, key=lambda item: item[0])]
