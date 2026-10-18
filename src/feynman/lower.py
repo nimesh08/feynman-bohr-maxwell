@@ -49,7 +49,9 @@ def _matrix_fractional_power(u: np.ndarray, exponent: float) -> np.ndarray:
         [cmath.exp(1.0j * exponent * cmath.phase(complex(ev))) for ev in evals],
         dtype=np.complex128,
     )
-    return (evecs * powered_evals[None, :]) @ np.linalg.inv(evecs)
+    return np.asarray(
+        (evecs * powered_evals[None, :]) @ np.linalg.inv(evecs), dtype=np.complex128
+    )
 
 
 def _invert_single_op(op: BohrOp) -> BohrOp:
