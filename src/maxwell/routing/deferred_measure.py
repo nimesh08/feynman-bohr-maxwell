@@ -39,7 +39,6 @@ def apply_deferred_measurement_pass(
     # For each measure op at index i on qubit q -> bit b:
     # Check if q is used in any quantum gate after i (ignoring a trailing reset on q).
     ops = list(program.ops)
-    n_ops = len(ops)
 
     # First, strip `reset` operations on qubits that are never used again after the reset
     # or are at the very beginning of the circuit (where qubits already start in |0>).

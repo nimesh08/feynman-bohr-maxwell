@@ -180,6 +180,7 @@ def synthesize_su4_for_entangler(
 ) -> list[MaxwellInst]:
     """Synthesize an arbitrary 4x4 SU(4) unitary `u4` on `(q0, q1)` into `entangler` and `basis`."""
     from dataclasses import replace
+
     from maxwell.registry.loader import load_chip
 
     base_chip = replace(

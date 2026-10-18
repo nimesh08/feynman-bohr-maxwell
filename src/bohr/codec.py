@@ -122,28 +122,67 @@ def dump_bhr_json(prog: BohrProgram, indent: int = 2) -> str:
     return json.dumps(to_bhr_dict(prog), indent=indent)
 
 
+def _normalize_bhr_dict(raw: dict[str, Any]) -> dict[str, Any]:
+    """Normalize shorthand/SDK `.bhr.json` dictionaries into canonical `fbm.bohr.ir/v1` format."""
+    if not isinstance(raw, dict):
+        return raw
+    if "schema" in raw and "operations" in raw and "num_bits" in raw:
+        return raw
+    norm: dict[str, Any] = {
+        "schema": raw.get("schema", "fbm.bohr.ir/v1"),
+        "module": raw.get("module") or raw.get("module_name") or "bohr_module",
+        "num_qubits": int(raw.get("num_qubits", 1)),
+        "num_bits": int(raw.get("num_bits", raw.get("num_clbits", 0))),
+    }
+    if "metadata" in raw and isinstance(raw["metadata"], dict):
+        norm["metadata"] = dict(raw["metadata"])
+    raw_ops: list[Any] = list(raw.get("operations") or raw.get("ops") or [])
+    norm_ops: list[dict[str, Any]] = []
+    for op in raw_ops:
+        if not isinstance(op, dict):
+            continue
+        nop: dict[str, Any] = {
+            "op": op["op"],
+            "qubits": list(op.get("qubits") or []),
+            "in_tokens": list(op.get("in_tokens") or op.get("in_ssa") or []),
+            "out_tokens": list(op.get("out_tokens") or op.get("out_ssa") or []),
+        }
+        bits = op.get("bits", op.get("clbits"))
+        if bits:
+            nop["bits"] = list(bits)
+        params = op.get("params")
+        if params:
+            nop["params"] = list(params)
+        if op.get("condition") is not None:
+            nop["condition"] = op["condition"]
+        if op.get("matrix") is not None:
+            nop["matrix"] = op["matrix"]
+        payload = op.get("payload") or op.get("metadata")
+        if payload:
+            nop["payload"] = dict(payload)
+        norm_ops.append(nop)
+    norm["operations"] = norm_ops
+    return norm
+
+
 def load_bhr_json(source: str | dict[str, Any]) -> BohrProgram:
     """Deserialize `.bhr.json` string or dict into a verified `BohrProgram`."""
-    data = json.loads(source) if isinstance(source, str) else source
+    raw_data = json.loads(source) if isinstance(source, str) else source
+    data = _normalize_bhr_dict(raw_data)
     validate_bhr_json(data)
     meta = dict(data.get("metadata") or {})
     global_phase = float(meta.pop("global_phase", 0.0))
 
+    has_explicit_alloc = any(op["op"] == "alloc" for op in data["operations"])
     prog = BohrProgram(
         module_name=data["module"],
-        num_qubits=0,
+        num_qubits=0 if has_explicit_alloc else data["num_qubits"],
         num_clbits=data["num_bits"],
         global_phase=global_phase,
         metadata=meta,
     )
-    prog.num_qubits = data["num_qubits"]
-    # Clear default alloc nodes if operations explicitly include alloc
-    has_explicit_alloc = any(op["op"] == "alloc" for op in data["operations"])
     if has_explicit_alloc:
-        prog.dag.clear()
-        prog._qubit_versions.clear()
-        prog._wire_producer.clear()
-        prog._wire_consumer.clear()
+        prog.num_qubits = data["num_qubits"]
 
     for item in data["operations"]:
         op_meta: dict[str, Any] = {}

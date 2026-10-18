@@ -16,9 +16,10 @@ index_base: 0
 native_gates:
 - gpi
 - gpi2
+- ms
+entangler: ms
+secondary_entanglers:
 - zz
-entangler: zz
-secondary_entanglers: []
 basis: gpi
 virtual_z: absorbed
 angle_unit: radians

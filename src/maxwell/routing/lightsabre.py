@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from collections import deque
-from dataclasses import dataclass
 import math
 import random
+from collections import deque
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -271,11 +271,17 @@ def _run_single_sabre_trial(
             la = phys_to_log.get(pa, -1)
             lb = phys_to_log.get(pb, -1)
 
-            def mapped(l_q: int) -> int:
-                if l_q == la:
-                    return pb
-                if l_q == lb:
-                    return pa
+            def mapped(
+                l_q: int,
+                _la: int = la,
+                _lb: int = lb,
+                _pa: int = pa,
+                _pb: int = pb,
+            ) -> int:
+                if l_q == _la:
+                    return _pb
+                if l_q == _lb:
+                    return _pa
                 return log_to_phys[l_q]
 
             f_cost = 0.0

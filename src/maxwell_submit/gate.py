@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 import hashlib
 import json
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -143,6 +143,7 @@ def check_gate(
     if chip is None and record is not None:
         chip = record
 
+    raw_art: str | Path | bytes | dict[str, Any] | None
     if isinstance(request_or_manifest, SubmitRequest):
         request = request_or_manifest
         m_source = (

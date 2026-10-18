@@ -259,6 +259,24 @@ class MaxwellProgram:
     def program(self) -> MaxwellProgram:
         return self
 
+    @property
+    def routing_swaps(self) -> int:
+        return self.routed_swaps
+
+    @property
+    def dialect(self) -> str:
+        return str(self.manifest.get("dialect", ""))
+
+    @property
+    def unitary_fidelity(self) -> float | None:
+        val = self.metadata.get("unitary_fidelity")
+        if val is not None:
+            return float(val)
+        metrics = self.manifest.get("metrics") or {}
+        if "unitary_fidelity" in metrics and metrics["unitary_fidelity"] is not None:
+            return float(metrics["unitary_fidelity"])
+        return None
+
     def copy(self) -> MaxwellProgram:
         return MaxwellProgram(
             target_chip=self.target_chip,
@@ -407,7 +425,7 @@ def simulate_maxwell_unitary(prog: MaxwellProgram, max_qubits: int = 10) -> np.n
         in_indices[log_state] = p_in
         out_indices[log_state] = p_out
 
-    return u_phys[np.ix_(out_indices, in_indices)]
+    return np.asarray(u_phys[np.ix_(out_indices, in_indices)], dtype=np.complex128)
 
 
 def validate_mxw_json(data: dict[str, Any]) -> None:

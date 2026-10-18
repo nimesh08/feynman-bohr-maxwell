@@ -3,16 +3,16 @@
 from __future__ import annotations
 
 import math
+
 import numpy as np
 import pytest
 
-from bohr import BohrProgram, optimize_bohr
 from feynman import lower_feynman
 from maxwell import (
+    SUPPORTED_DIALECTS,
     MaxwellInst,
     MaxwellProgram,
     MaxwellVerificationError,
-    SUPPORTED_DIALECTS,
     compile_bohr_to_maxwell,
     emit_artifact,
     find_vf2_zero_swap_layout,
@@ -21,7 +21,6 @@ from maxwell import (
     route_lightsabre,
     synthesize_1q_unitary,
     verify_maxwell_program,
-    verify_unitary_equivalence,
 )
 from maxwell.synthesis.kak_2q import synthesize_su4_for_entangler
 

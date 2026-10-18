@@ -104,10 +104,10 @@ def compute_greedy_layout(program: BohrProgram, chip: ChipRecord) -> list[int]:
             frontier_phys = [p for p in valid_phys if p not in used_phys]
 
         # Score candidate physical qubits by weighted error to neighbors
-        def score_phys(cand_p: int) -> float:
+        def score_phys(cand_p: int, bq: int = best_q) -> float:
             cost = 0.0
             for l_placed, p_placed in layout.items():
-                w = weights.get((min(best_q, l_placed), max(best_q, l_placed)), 0.0)
+                w = weights.get((min(bq, l_placed), max(bq, l_placed)), 0.0)
                 if w > 0:
                     if cand_p in adj.get(p_placed, []):
                         cost += w * chip.edge_error_2q(cand_p, p_placed)

@@ -401,6 +401,7 @@ def build_all_60_chips() -> list[dict[str, Any]]:
         ("ionq_tempo", "Tempo", 64, "roadmap", "ionq.qpu.tempo", 1.0e-3),
     ]
     for name, fam, nq, status, dev, e2q in ionq_specs:
+        is_aria = fam == "Aria"
         chips.append(
             _base_record(
                 name=name,
@@ -412,8 +413,9 @@ def build_all_60_chips() -> list[dict[str, Any]]:
                 qubits=nq,
                 topology="all_to_all",
                 contiguous_qubits=True,
-                native_gates=["gpi", "gpi2", "zz"],
-                entangler="zz",
+                native_gates=["gpi", "gpi2", "ms"] if is_aria else ["gpi", "gpi2", "zz"],
+                entangler="ms" if is_aria else "zz",
+                secondary_entanglers=["zz"] if is_aria else ["ms"],
                 basis="gpi",
                 virtual_z="absorbed",
                 angle_unit="radians",

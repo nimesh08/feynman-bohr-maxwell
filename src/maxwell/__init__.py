@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
-
-from bohr.ir import BohrOp, BohrProgram, gate_matrix_1q
+from bohr.ir import BohrProgram, gate_matrix_1q
 from maxwell.emit import (
     SUPPORTED_DIALECTS,
     build_manifest,
@@ -59,7 +57,6 @@ from maxwell.verify import (
     verify_maxwell_program,
     verify_unitary_equivalence,
 )
-
 
 MaxwellCompileResult = MaxwellProgram
 

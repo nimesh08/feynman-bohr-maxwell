@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-import math
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -146,7 +147,7 @@ def test_16_round_fixed_point_optimizer_passes_and_unitary_equivalence() -> None
     assert len(opt3.ops) < len(raw.ops)
 
 
-def test_bohr_cli_execution(tmp_path) -> None:
+def test_bohr_cli_execution(tmp_path: Path) -> None:
     bhr_in = tmp_path / "in.qasm"
     bhr_out = tmp_path / "out.bhr.json"
     bhr_in.write_text(
@@ -156,3 +157,17 @@ def test_bohr_cli_execution(tmp_path) -> None:
     rc = bohr_cli_main([str(bhr_in), "-O3", "-o", str(bhr_out)])
     assert rc == 0
     assert bhr_out.exists()
+
+
+def test_cartan_kak_2cx_iswap_synthesis() -> None:
+    from bohr.ir import gate_matrix_2q
+
+    prog = BohrProgram(module_name="iswap_test", num_qubits=2)
+    u_orig = gate_matrix_2q("iswap")
+    prog.append_op("su4", [0, 1], unitary_matrix=u_orig)
+    opt = optimize_bohr(prog, opt_level=3)
+    opt.verify_linearity()
+    assert opt.two_qubit_gate_count() == 2
+    u_opt = simulate_unitary(opt)
+    fid = abs(np.trace(u_orig.conj().T @ u_opt)) / 4.0
+    assert fid == pytest.approx(1.0, abs=1e-9)

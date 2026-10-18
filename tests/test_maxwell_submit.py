@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+
 import pytest
 
 from feynman import lower_feynman
@@ -14,8 +15,6 @@ from maxwell_submit import (
     SubmitRequest,
     canonicalize_counts,
     check_gate,
-    get_adapter,
-    simulate_maxwell_program,
     submit_artifact,
 )
 

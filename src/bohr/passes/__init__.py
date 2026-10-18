@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 from bohr.ir import BohrProgram
 from bohr.passes.cancel_inverses import run_cancel_inverses

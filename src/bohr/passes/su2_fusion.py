@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import cmath
 import math
+from typing import Any
 
 import numpy as np
 
@@ -74,7 +75,7 @@ def extract_zyz_angles(u: np.ndarray) -> tuple[float, float, float]:
 
 
 def synthesize_1q_op_from_matrix(
-    u: np.ndarray, qubit: int, metadata: dict | None = None
+    u: np.ndarray, qubit: int, metadata: dict[str, Any] | None = None
 ) -> tuple[BohrOp | None, float]:
     """
     Convert a 2x2 unitary matrix `u` on `qubit` into a single canonical BohrOp (or None if identity)
@@ -148,14 +149,14 @@ def run_su2_fusion(prog: BohrProgram) -> tuple[BohrProgram, bool]:
             and op.op not in NON_UNITARY_OPS
             and not op.metadata.get("condition")
         ):
-            pending_1q.setdefault(op.qubits[0], []).append(op)
+            pending_1q.setdefault(int(op.qubits[0]), []).append(op)
         else:
             for q in op.qubits:
-                flush_wire(q)
+                flush_wire(int(q))
             out_ops.append(op)
 
-    for q in list(pending_1q.keys()):
-        flush_wire(q)
+    for q_wire in list(pending_1q.keys()):
+        flush_wire(q_wire)
 
     if not changed:
         return prog, False

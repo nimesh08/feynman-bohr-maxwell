@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import math
 
-import numpy as np
-
 from bohr.ir import gate_matrix_1q
 from bohr.passes.su2_fusion import is_identity_1q, normalize_angle
 from maxwell.ir import MaxwellInst

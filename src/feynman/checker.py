@@ -523,14 +523,14 @@ def check_feynman(prog: FeynmanProgram) -> CheckedContext:
                         )
                     )
                 if stmt.cargs:
-                    cbits: list[int] = []
+                    meas_cbits: list[int] = []
                     for ca in stmt.cargs:
-                        cbits.extend(resolve_carg_wires(ca, ctx, env, diagnostics))
-                    if cbits and qwires and len(qwires) != len(cbits):
+                        meas_cbits.extend(resolve_carg_wires(ca, ctx, env, diagnostics))
+                    if meas_cbits and qwires and len(qwires) != len(meas_cbits):
                         diagnostics.append(
                             FeynmanDiagnostic(
                                 code="F6",
-                                message=f"Mismatched wire counts in measure: {len(qwires)} qubits vs {len(cbits)} clbits",
+                                message=f"Mismatched wire counts in measure: {len(qwires)} qubits vs {len(meas_cbits)} clbits",
                                 span=stmt.span,
                             )
                         )
@@ -596,8 +596,8 @@ def check_feynman(prog: FeynmanProgram) -> CheckedContext:
                     )
 
             elif isinstance(stmt, IsingStmt):
-                for k, v in stmt.kwargs_expr.items():
-                    if k in ("steps", "p"):
+                for kw_name, v in stmt.kwargs_expr.items():
+                    if kw_name in ("steps", "p"):
                         try:
                             steps = eval_int_expr(v, env)
                             if steps < 1:
@@ -606,7 +606,7 @@ def check_feynman(prog: FeynmanProgram) -> CheckedContext:
                                 )
                         except Exception as exc:
                             diagnostics.append(FeynmanDiagnostic(code="F6", message=str(exc), span=stmt.span))
-                    elif k in ("gamma", "beta"):
+                    elif kw_name in ("gamma", "beta"):
                         try:
                             eval_real_expr(v, env)
                         except Exception as exc:
@@ -625,7 +625,7 @@ def check_feynman(prog: FeynmanProgram) -> CheckedContext:
                             span=stmt.span,
                         )
                     )
-                for k, v in stmt.kwargs_expr.items():
+                for _k, v in stmt.kwargs_expr.items():
                     try:
                         eval_real_expr(v, env)
                     except Exception as exc:

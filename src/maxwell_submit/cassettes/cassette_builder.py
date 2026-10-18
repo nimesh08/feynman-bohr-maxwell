@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
-CASSETTES: dict[str, dict] = {
+CASSETTES: dict[str, dict[str, Any]] = {
     "braket_default.json": {
         "provider": "braket",
         "job_id": "arn:aws:braket:us-east-1:000000000000:quantum-task/golden-001",

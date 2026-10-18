@@ -288,14 +288,14 @@ def lower_feynman(prog_or_source: FeynmanProgram | str) -> BohrProgram:
                 for qa in stmt.qargs:
                     qwires.extend(resolve_qarg_wires(qa, ctx, env, local_qmap, []))
                 if stmt.cargs:
-                    cbits: list[int] = []
+                    meas_cbits: list[int] = []
                     for ca in stmt.cargs:
-                        cbits.extend(resolve_carg_wires(ca, ctx, env, []))
+                        meas_cbits.extend(resolve_carg_wires(ca, ctx, env, []))
                 else:
-                    cbits = list(range(len(qwires)))
-                    for c in cbits:
+                    meas_cbits = list(range(len(qwires)))
+                    for c in meas_cbits:
                         bohr.ensure_clbit(c)
-                for q, c in zip(qwires, cbits):
+                for q, c in zip(qwires, meas_cbits, strict=False):
                     ops_acc.append(BohrOp(op="measure", qubits=[q], clbits=[c]))
                 continue
 
@@ -449,13 +449,6 @@ def lower_feynman(prog_or_source: FeynmanProgram | str) -> BohrProgram:
                 b_ops: list[BohrOp] = []
                 b_gp = 0.0
                 for w in arg_lists[0]:
-                    single_call = GateCall(
-                        name=stmt.name,
-                        params_expr=stmt.params_expr,
-                        qargs=stmt.qargs,
-                        modifiers=stmt.modifiers,
-                        span=stmt.span,
-                    )
                     ops_1, gp_1 = _lower_base_gate(stmt.name, params, [w], env)
                     ops_1, gp_1 = _apply_modifiers_to_ops(stmt.modifiers, ops_1, gp_1, [], env)
                     b_ops.extend(ops_1)
@@ -493,9 +486,9 @@ def lower_feynman(prog_or_source: FeynmanProgram | str) -> BohrProgram:
         if gname in ctx.gates:
             gdecl = ctx.gates[gname]
             sub_env = dict(env)
-            for pname, pval in zip(gdecl.params, params):
+            for pname, pval in zip(gdecl.params, params, strict=False):
                 sub_env[pname] = pval
-            sub_qmap = dict(zip(gdecl.qubits, targets))
+            sub_qmap = dict(zip(gdecl.qubits, targets, strict=False))
             return lower_stmts_to_ops(gdecl.body, sub_env, sub_qmap)
         if gname in ctx.operators:
             mat = ctx.operators[gname]

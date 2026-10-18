@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
+
 import pytest
 
 from fbm import compile_and_simulate, compile_source_to_maxwell
@@ -100,7 +100,7 @@ def test_cross_modality_compilation_across_all_8_modalities(chip_id: str) -> Non
     assert sum(sim.histogram.counts.values()) == 256
 
 
-def test_fbm_cli_and_json_rpc_server(tmp_path) -> None:
+def test_fbm_cli_and_json_rpc_server(tmp_path: Path) -> None:
     bell_path = EXAMPLES_DIR / "bell_2q.fyn"
     out_qasm = tmp_path / "bell.qasm"
 
@@ -109,8 +109,32 @@ def test_fbm_cli_and_json_rpc_server(tmp_path) -> None:
     assert (tmp_path / "bell.manifest.json").exists()
 
     assert fbm_cli_main(["verify", str(bell_path)]) == 0
-    assert fbm_cli_main(["verify", str(tmp_path / "bell.manifest.json"), str(out_qasm)]) == 0
+    assert (
+        fbm_cli_main(
+            [
+                "verify",
+                str(tmp_path / "bell.manifest.json"),
+                "--artifact",
+                str(out_qasm),
+            ]
+        )
+        == 0
+    )
     assert fbm_cli_main(["chips", "--chip", "ibm_fez"]) == 0
+    assert (
+        fbm_cli_main(
+            [
+                "benchmark",
+                "--chip",
+                "ibm_fez",
+                "--circuit",
+                "bell_2q.fyn",
+                "--shots",
+                "256",
+            ]
+        )
+        == 0
+    )
 
     # JSON-RPC 2.0 handler checks
     chips_rpc = handle_rpc_call("fbm.chips", {})
@@ -128,7 +152,59 @@ def test_fbm_cli_and_json_rpc_server(tmp_path) -> None:
     )
     assert "artifact_text" in comp_rpc
     assert "manifest" in comp_rpc
-    assert sum(comp_rpc["histogram"]["counts"].values()) == 512
+    assert "estimated_fidelity" in comp_rpc["simulation"]
+    assert sum(comp_rpc["simulation"]["counts"].values()) == 512
+
+    # Compile directly from .bhr.json dict via RPC
+    bhr_rpc = handle_rpc_call(
+        "fbm.compile_to_maxwell",
+        {
+            "source": {
+                "format": "bohr-ssa-v1",
+                "module": "js_bell",
+                "num_qubits": 2,
+                "num_clbits": 2,
+                "ops": [
+                    {"op": "alloc", "qubits": [0], "in_ssa": [], "out_ssa": ["%q0_0"]},
+                    {"op": "alloc", "qubits": [1], "in_ssa": [], "out_ssa": ["%q1_0"]},
+                    {"op": "h", "qubits": [0], "in_ssa": ["%q0_0"], "out_ssa": ["%q0_1"]},
+                    {
+                        "op": "cx",
+                        "qubits": [0, 1],
+                        "in_ssa": ["%q0_1", "%q1_0"],
+                        "out_ssa": ["%q0_2", "%q1_1"],
+                    },
+                    {
+                        "op": "measure",
+                        "qubits": [0],
+                        "clbits": [0],
+                        "in_ssa": ["%q0_2"],
+                        "out_ssa": ["%q0_3"],
+                    },
+                    {
+                        "op": "measure",
+                        "qubits": [1],
+                        "clbits": [1],
+                        "in_ssa": ["%q1_1"],
+                        "out_ssa": ["%q1_2"],
+                    },
+                ],
+            },
+            "target_chip": "ionq_aria_1",
+            "opt_level": 2,
+            "simulate": True,
+            "shots": 256,
+        },
+    )
+    assert "ms" in bhr_rpc["artifact_text"]
+    assert sum(bhr_rpc["simulation"]["counts"].values()) == 256
+
+    bench_rpc = handle_rpc_call(
+        "fbm.benchmark",
+        {"chips": ["ibm_fez"], "circuits": ["bell_2q.fyn"], "shots": 256},
+    )
+    assert bench_rpc["count"] == 1
+    assert bench_rpc["entries"][0]["chip"] == "ibm_fez"
 
 
 def test_repository_zero_legacy_or_internal_jargon() -> None:

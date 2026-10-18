@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from maxwell.ir import MaxwellInst, MaxwellProgram
+from maxwell.ir import MaxwellProgram
 from maxwell.registry.loader import ChipRecord, load_chip
 
 

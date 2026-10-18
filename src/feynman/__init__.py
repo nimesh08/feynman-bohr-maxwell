@@ -1,5 +1,6 @@
 """Feynman (.fyn) high-level quantum language frontend."""
 
+from bohr.ir import BohrProgram
 from feynman.ast import (
     FeynmanDiagnostic,
     FeynmanError,
@@ -17,7 +18,7 @@ from feynman.parser import (
 )
 
 
-def compile_feynman_to_bohr(source: str, filename: str = "<input>"):
+def compile_feynman_to_bohr(source: str, filename: str = "<input>") -> BohrProgram:
     """Compile Feynman source text into a verified BohrProgram."""
     return lower_feynman(source)
 

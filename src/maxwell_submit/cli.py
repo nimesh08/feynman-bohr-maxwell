@@ -7,11 +7,13 @@ import json
 import sys
 from pathlib import Path
 
-from maxwell.ir import load_mxw, load_mxw_json
+from maxwell.ir import MaxwellProgram, load_mxw, load_mxw_json
 from maxwell_submit import GateVerificationError, submit_artifact
 
 
-def _discover_mxw_program(manifest_path: Path, artifact_path: Path, mxw_arg: str | None):
+def _discover_mxw_program(
+    manifest_path: Path, artifact_path: Path, mxw_arg: str | None
+) -> MaxwellProgram | None:
     if mxw_arg:
         p = Path(mxw_arg)
         if p.exists():

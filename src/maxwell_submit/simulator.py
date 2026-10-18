@@ -15,6 +15,8 @@ from maxwell_submit.histogram import (
     canonicalize_histogram,
 )
 
+__all__ = ["ExecutionResult", "SimulationResult", "simulate_maxwell_program"]
+
 _X_MAT = np.array([[0.0, 1.0], [1.0, 0.0]], dtype=np.complex128)
 
 
@@ -108,13 +110,13 @@ def simulate_maxwell_program(
             if g == "measure":
                 w = phys_to_wire[inst.qubits[0]]
                 b = inst.clbits[0] if inst.clbits else 0
-                sl0 = [slice(None)] * n_wires
+                sl0: list[slice | int] = [slice(None)] * n_wires
                 sl0[w] = 0
                 psi0 = np.zeros_like(psi)
                 psi0[tuple(sl0)] = psi[tuple(sl0)]
                 p0 = float(np.sum(np.abs(psi0) ** 2))
 
-                sl1 = [slice(None)] * n_wires
+                sl1: list[slice | int] = [slice(None)] * n_wires
                 sl1[w] = 1
                 psi1 = np.zeros_like(psi)
                 psi1[tuple(sl1)] = psi[tuple(sl1)]
@@ -199,20 +201,24 @@ def simulate_maxwell_program(
             bitstr = "".join(chars)
             raw_probs[bitstr] += float(b_prob * p_val)
 
+    fid = 1.0
+    if manifest and "metrics" in manifest:
+        fid = float(manifest["metrics"].get("estimated_fidelity", 1.0))
+    elif "metrics" in program.metadata:
+        fid = float(program.metadata["metrics"].get("estimated_fidelity", 1.0))
+    elif use_noise:
+        fid = 0.92
+
     # Apply calibrated hardware noise damping if requested
     if use_noise and raw_probs:
-        fid = 0.92
-        if manifest and "metrics" in manifest:
-            fid = float(manifest["metrics"].get("estimated_fidelity", 0.92))
-        elif "metrics" in program.metadata:
-            fid = float(program.metadata["metrics"].get("estimated_fidelity", 0.92))
+        noise_fid = min(fid, 0.98) if fid >= 0.999999 else fid
         n_bits = len(next(iter(raw_probs.keys())))
         uniform_p = 1.0 / (1 << n_bits)
         noisy_probs: dict[str, float] = {}
         for k in range(1 << n_bits):
             bstr = format(k, f"0{n_bits}b")
             p_ideal = raw_probs.get(bstr, 0.0)
-            p_noisy = fid * p_ideal + (1.0 - fid) * uniform_p
+            p_noisy = noise_fid * p_ideal + (1.0 - noise_fid) * uniform_p
             if p_noisy > 1e-9:
                 noisy_probs[bstr] = p_noisy
         raw_probs = noisy_probs
@@ -229,6 +235,7 @@ def simulate_maxwell_program(
         chip=program.chip,
         mode="local-noise" if use_noise else "local",
         cost_usd=0.0,
+        estimated_fidelity=fid,
     )
 
 

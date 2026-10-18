@@ -45,7 +45,7 @@ def _eval_angle_expr(expr: str, env: dict[str, float] | None = None) -> float:
             if isinstance(node.op, ast.Div):
                 return left / right
             if isinstance(node.op, ast.Pow):
-                return left**right
+                return float(left**right)
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             fn = node.func.id
             args = [_eval(a) for a in node.args]
@@ -222,7 +222,7 @@ def import_qasm(qasm_text: str, module_name: str = "qasm_module") -> BohrProgram
             cs = resolve_clbit_arg(m_meas2.group(2))
             if len(qs) != len(cs):
                 raise ValueError(f"Mismatched register sizes in measure: {stmt}")
-            for q, c in zip(qs, cs):
+            for q, c in zip(qs, cs, strict=False):
                 prog.append_op("measure", [q], clbits=[c])
             return
 
@@ -233,7 +233,7 @@ def import_qasm(qasm_text: str, module_name: str = "qasm_module") -> BohrProgram
             qs = resolve_qubit_arg(m_meas3.group(2), local_qmap)
             if len(qs) != len(cs):
                 raise ValueError(f"Mismatched register sizes in measure: {stmt}")
-            for q, c in zip(qs, cs):
+            for q, c in zip(qs, cs, strict=False):
                 prog.append_op("measure", [q], clbits=[c])
             return
 
@@ -284,9 +284,9 @@ def import_qasm(qasm_text: str, module_name: str = "qasm_module") -> BohrProgram
             elif gname in gate_defs:
                 gdef = gate_defs[gname]
                 sub_env = dict(env or {})
-                for pname, pval in zip(gdef.params, params):
+                for pname, pval in zip(gdef.params, params, strict=False):
                     sub_env[pname] = pval
-                sub_qmap = dict(zip(gdef.qubits, qtuple))
+                sub_qmap = dict(zip(gdef.qubits, qtuple, strict=False))
                 for bstmt in gdef.body_stmts:
                     execute_stmt(bstmt, sub_env, sub_qmap)
             else:

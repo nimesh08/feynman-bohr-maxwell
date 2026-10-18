@@ -127,9 +127,6 @@ def cartan_kak_decompose(
     cz = 0.25 * (p0 - p1 - p2 + p3)
 
     # Verify global phase alignment against original u
-    xx = np.array([[0, 0, 0, 1], [0, 0, 1, 0], [0, 1, 0, 0], [1, 0, 0, 0]], dtype=np.complex128)
-    yy = np.array([[0, 0, 0, -1], [0, 0, 1, 0], [0, 1, 0, 0], [-1, 0, 0, 0]], dtype=np.complex128)
-    zz = np.diag([1.0, -1.0, -1.0, 1.0]).astype(np.complex128)
     # exp(i (cx XX + cy YY + cz ZZ))
     a_cartan = _MAGIC @ np.diag(d_vec) @ _MAGIC_DAG
     reconstructed = np.kron(a0, a1) @ a_cartan @ np.kron(b0, b1)
@@ -144,6 +141,7 @@ def synthesize_cartan_to_cx_ops(
     """
     Synthesize a 4x4 unitary `u` on `(q0, q1)` into `(ops, global_phase_delta)` using:
     - 0 CXs if `u` is a product state `A kron B`
+    - <= 2 CXs if at least one Cartan coordinate (x, y, or z) vanishes
     - <= 3 CXs via exact Cartan KAK decomposition otherwise.
     """
     prod = factor_kronecker_su2(u)
@@ -162,41 +160,40 @@ def synthesize_cartan_to_cx_ops(
         return ops_0, gp_0
 
     gp, a0, a1, (x, y, z), b0, b1 = cartan_kak_decompose(u)
-    # Build the circuit for (a0 kron a1) @ exp(i(x XX + y YY + z ZZ)) @ (b0 kron b1):
-    # Note that in chronological order, (b0 kron b1) acts first, then exp(i(x XX + y YY + z ZZ)), then (a0 kron a1).
-    # Furthermore, using the Vatan-Williams 3-CX identity:
-    # exp(i(x XX + y YY + z ZZ)) = exp(-i*pi/4) * (I kron H) @ CX(0,1) @ (Rx(pi/2 - 2x) kron Rz(2z)) @ CX(0,1)
-    # Let's use the exact 2-CX identity for exp(i(x XX + z ZZ)) = CX(0,1) (Rx(-2x) kron Rz(-2z)) CX(0,1)
-    # and for y != 0, we can either decompose exp(i y YY) or use the exact Vatan-Williams 3-CX decomposition!
-    # Wait: let's check the exact Vatan-Williams 3-CX identity:
-    # Let N(x, y, z) = exp(i(x XX + y YY + z ZZ)).
-    # Using CX(0,1) and CX(1,0) = (H kron H) CX(0,1) (H kron H):
-    # N(x, y, z) = exp(i*pi/4) * (Rz(pi/2) kron I) @ CX(1,0) @ (Rz(2z - pi/2) kron Ry(pi/2 - 2x)) @ CX(0,1) @ (I kron Ry(2y - pi/2)) @ CX(1,0) @ (I kron Rz(-pi/2))
-    # Let's absorb the outer local 1Q gates of the 3-CX core directly into (a0, a1) and (b0, b1)!
     h_mat = gate_matrix_1q("h")
     rz_p = gate_matrix_1q("rz", [0.5 * math.pi])
     rz_m = gate_matrix_1q("rz", [-0.5 * math.pi])
+    rx_p = gate_matrix_1q("rx", [0.5 * math.pi])
+    rx_m = gate_matrix_1q("rx", [-0.5 * math.pi])
 
-    # Check if 2-CX suffices (when one of x, y, z is 0 mod pi/2)
-    def wrap_half_pi(val: float) -> float:
-        return (val + 0.25 * math.pi) % (0.5 * math.pi) - 0.25 * math.pi
-
+    # Check if 2-CX suffices (when one of x, y, z is 0)
+    two_cx_params: tuple[np.ndarray, np.ndarray, float, float, np.ndarray, np.ndarray] | None = None
     if abs(y) < 1e-9:
-        # 2-CX exact: exp(i(x XX + z ZZ)) = CX(0,1) @ (Rx(-2x) kron Rz(-2z)) @ CX(0,1)
+        two_cx_params = (a0, a1, x, z, b0, b1)
+    elif abs(z) < 1e-9:
+        # Rx(-pi/2) Z Rx(pi/2) = Y and Rx(-pi/2) X Rx(pi/2) = X
+        two_cx_params = (a0 @ rx_m, a1 @ rx_m, x, y, rx_p @ b0, rx_p @ b1)
+    elif abs(x) < 1e-9:
+        # Rz(pi/2) X Rz(-pi/2) = Y and Rz(pi/2) Z Rz(-pi/2) = Z
+        two_cx_params = (a0 @ rz_p, a1 @ rz_p, y, z, rz_m @ b0, rz_m @ b1)
+
+    if two_cx_params is not None:
+        a0_2, a1_2, c_xx, c_zz, b0_2, b1_2 = two_cx_params
+        # 2-CX exact: exp(i(c_xx XX + c_zz ZZ)) = CX(0,1) @ (Rx(-2*c_xx) kron Rz(-2*c_zz)) @ CX(0,1)
         ops_2: list[BohrOp] = []
         gp_tot = gp
-        for q, mat in ((q0, b0), (q1, b1)):
+        for q, mat in ((q0, b0_2), (q1, b1_2)):
             op_1q, dgp = synthesize_1q_op_from_matrix(mat, q)
             gp_tot += dgp
             if op_1q is not None:
                 ops_2.append(op_1q)
         ops_2.append(BohrOp(op="cx", qubits=[q0, q1]))
-        if abs(x) > 1e-9:
-            ops_2.append(BohrOp(op="rx", qubits=[q0], params=[-2.0 * x]))
-        if abs(z) > 1e-9:
-            ops_2.append(BohrOp(op="rz", qubits=[q1], params=[-2.0 * z]))
+        if abs(c_xx) > 1e-9:
+            ops_2.append(BohrOp(op="rx", qubits=[q0], params=[-2.0 * c_xx]))
+        if abs(c_zz) > 1e-9:
+            ops_2.append(BohrOp(op="rz", qubits=[q1], params=[-2.0 * c_zz]))
         ops_2.append(BohrOp(op="cx", qubits=[q0, q1]))
-        for q, mat in ((q0, a0), (q1, a1)):
+        for q, mat in ((q0, a0_2), (q1, a1_2)):
             op_1q, dgp = synthesize_1q_op_from_matrix(mat, q)
             gp_tot += dgp
             if op_1q is not None:

@@ -293,8 +293,5 @@ def verify_maxwell_program(
 
 
 verify_maxwell = verify_maxwell_program
-
-
-verify_maxwell = verify_maxwell_program
 MaxwellVerificationError = MaxwellVerifyError
 

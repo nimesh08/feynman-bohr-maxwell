@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import ItemsView, Iterator, KeysView, Mapping, ValuesView
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -19,6 +20,7 @@ class ExecutionResult:
     probabilities: dict[str, float] = field(default_factory=dict)
     cost_usd: float = 0.0
     job_id: str = "local-sim-0001"
+    estimated_fidelity: float = 1.0
     metadata: dict[str, Any] = field(default_factory=dict)
 
     @property
@@ -28,6 +30,10 @@ class ExecutionResult:
     @property
     def exact_probabilities(self) -> dict[str, float]:
         return dict(self.probabilities)
+
+    @property
+    def fidelity_estimate(self) -> float:
+        return self.estimated_fidelity
 
     def __eq__(self, other: object) -> bool:
         if isinstance(other, dict):
@@ -46,19 +52,19 @@ class ExecutionResult:
     def __getitem__(self, key: str) -> int:
         return self.counts[key]
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[str]:
         return iter(self.counts)
 
     def __len__(self) -> int:
         return len(self.counts)
 
-    def keys(self):
+    def keys(self) -> KeysView[str]:
         return self.counts.keys()
 
-    def values(self):
+    def values(self) -> ValuesView[int]:
         return self.counts.values()
 
-    def items(self):
+    def items(self) -> ItemsView[str, int]:
         return self.counts.items()
 
     def to_dict(self) -> dict[str, Any]:
@@ -71,6 +77,7 @@ class ExecutionResult:
             "probabilities": dict(self.probabilities),
             "cost_usd": self.cost_usd,
             "job_id": self.job_id,
+            "estimated_fidelity": self.estimated_fidelity,
         }
 
     def marginalize(self, bit_positions: list[int] | tuple[int, ...]) -> dict[str, float]:
@@ -92,7 +99,7 @@ SimulationResult = ExecutionResult
 
 
 def canonicalize_histogram(
-    raw_dist: dict[str, int | float],
+    raw_dist: Mapping[str, int | float],
     manifest: dict[str, Any] | None = None,
     shots: int = 1000,
     little_endian_input: bool = False,
@@ -100,9 +107,15 @@ def canonicalize_histogram(
     mode: str = "local",
     cost_usd: float = 0.0,
     job_id: str = "local-sim-0001",
+    estimated_fidelity: float | None = None,
 ) -> ExecutionResult:
     """Filter post-selection bits and normalize into big-endian `c[0]c[1]...c[B-1]` probabilities."""
     man = manifest or {}
+    eff_fid = (
+        estimated_fidelity
+        if estimated_fidelity is not None
+        else float((man.get("metrics") or {}).get("estimated_fidelity", 1.0))
+    )
     raw_ps = man.get("post_select") or {}
     if isinstance(raw_ps, list):
         post_select: dict[int, int] = {int(k): int(v) for k, v in raw_ps}
@@ -135,6 +148,7 @@ def canonicalize_histogram(
             probabilities={},
             cost_usd=cost_usd,
             job_id=job_id,
+            estimated_fidelity=eff_fid,
         )
 
     probs: dict[str, float] = {}
@@ -158,11 +172,12 @@ def canonicalize_histogram(
         probabilities=probs,
         cost_usd=cost_usd,
         job_id=job_id,
+        estimated_fidelity=eff_fid,
     )
 
 
 def canonicalize_counts(
-    counts: dict[str | int, int | float],
+    counts: Mapping[Any, int | float],
     num_bits: int | None = None,
     source_endianness: str = "big",
     target_shots: int | None = None,

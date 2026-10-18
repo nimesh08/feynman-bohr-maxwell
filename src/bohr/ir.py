@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import copy
 import math
-from dataclasses import dataclass, field
+from collections.abc import Sequence
 from typing import Any
 
 import numpy as np
@@ -101,11 +101,11 @@ class BohrOp:
     def __init__(
         self,
         op: str | None = None,
-        qubits: list[int | QubitSSA] | tuple[int | QubitSSA, ...] = (),
-        params: list[float] | tuple[float, ...] | None = None,
-        in_ssa: list[str] | None = None,
-        out_ssa: list[str] | None = None,
-        clbits: list[int] | tuple[int, ...] | None = None,
+        qubits: Sequence[int | QubitSSA] = (),
+        params: Sequence[float] | None = None,
+        in_ssa: Sequence[str] | None = None,
+        out_ssa: Sequence[str] | None = None,
+        clbits: Sequence[int] | None = None,
         metadata: dict[str, Any] | None = None,
         *,
         gate: str | None = None,
@@ -172,9 +172,6 @@ class BohrOp:
             metadata=copy.deepcopy(self.metadata),
         )
 
-
-
-QubitIdx = QubitId
 
 ONE_QUBIT_GATES = {
     "id",
@@ -325,7 +322,10 @@ def gate_matrix_1q(op_name: str, params: list[float] | tuple[float, ...] = (), m
         z_rad = float(params[1]) if len(params) > 1 else 0.0
         axis_phi = float(params[2]) if len(params) > 2 else 0.0
         # PhasedXZ(x_rad, z_rad, axis_phi) = Rz(z_rad) @ PRX(x_rad, axis_phi)
-        return gate_matrix_1q("rz", [z_rad]) @ gate_matrix_1q("prx", [x_rad, axis_phi])
+        return np.asarray(
+            gate_matrix_1q("rz", [z_rad]) @ gate_matrix_1q("prx", [x_rad, axis_phi]),
+            dtype=np.complex128,
+        )
     if name == "gpi":
         phi = float(params[0])
         return np.array(
@@ -350,11 +350,18 @@ def gate_matrix_1q(op_name: str, params: list[float] | tuple[float, ...] = (), m
             return _decode_complex_matrix(mat)
         if len(params) >= 3:
             gp = float(params[3]) if len(params) > 3 else 0.0
-            return np.exp(1.0j * gp) * gate_matrix_1q("u3", params[:3])
+            return np.asarray(
+                np.exp(1.0j * gp) * gate_matrix_1q("u3", params[:3]),
+                dtype=np.complex128,
+            )
     raise ValueError(f"Unknown 1Q gate: {op_name}")
 
 
-def gate_matrix_2q(op_name: str, params: list[float] | tuple[float, ...] = (), metadata: dict[str, Any] | None = None) -> np.ndarray:
+def gate_matrix_2q(
+    op_name: str,
+    params: Sequence[float] = (),
+    metadata: dict[str, Any] | np.ndarray | None = None,
+) -> np.ndarray:
     """Return the exact 4x4 unitary matrix for a 2-qubit gate (big-endian |q0 q1>)."""
     name = op_name.lower()
     if name == "cx":
@@ -638,9 +645,9 @@ class BohrProgram:
     def append_op(
         self,
         op: str | None = None,
-        qubits: list[int | QubitSSA] | tuple[int | QubitSSA, ...] = (),
-        params: list[float] | tuple[float, ...] | None = None,
-        clbits: list[int] | tuple[int, ...] | None = None,
+        qubits: Sequence[int | QubitSSA] = (),
+        params: Sequence[float] | None = None,
+        clbits: Sequence[int] | None = None,
         metadata: dict[str, Any] | None = None,
         *,
         gate: str | None = None,
@@ -694,7 +701,7 @@ class BohrProgram:
         )
         node_idx = self.dag.add_node(bohr_op)
 
-        for cur_wire, nxt_wire in zip(in_ssa, out_ssa):
+        for cur_wire, nxt_wire in zip(in_ssa, out_ssa, strict=False):
             prod_idx = self._wire_producer.get(cur_wire)
             if prod_idx is None:
                 raise LinearityError(f"Input SSA wire {cur_wire} has no producer node")
@@ -734,7 +741,7 @@ class BohrProgram:
             )
 
         node_idx = self.dag.add_node(op_copy)
-        for q, in_w, out_w in zip(op_copy.qubits, op_copy.in_ssa, op_copy.out_ssa):
+        for q, in_w, out_w in zip(op_copy.qubits, op_copy.in_ssa, op_copy.out_ssa, strict=False):
             if in_w not in self._wire_producer:
                 raise LinearityError(f"Use of undefined SSA wire {in_w} in op {op_copy.op}")
             if in_w in self._wire_consumer:
@@ -990,8 +997,5 @@ def simulate_unitary(prog: BohrProgram, max_qubits: int = 10) -> np.ndarray:
             u = apply_two_qubit_matrix(u, m2, int(op.qubits[0]), int(op.qubits[1]), n)
         else:
             raise ValueError(f"Unsupported arity {len(op.qubits)} for op '{op.op}' in simulate_unitary")
-    return u
-
-
-BohrDAG = BohrProgram
+    return np.asarray(u, dtype=np.complex128)
 

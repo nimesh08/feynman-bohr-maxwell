@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import math
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -184,7 +186,7 @@ def test_bennett_compute_action_uncomputation_and_modifiers() -> None:
     assert state[6].real == pytest.approx(-1.0, abs=1e-9)
 
 
-def test_ising_and_rydberg_primitives_and_cli(tmp_path) -> None:
+def test_ising_and_rydberg_primitives_and_cli(tmp_path: Path) -> None:
     src = """
     module analog_primitives {
         qreg q[3];

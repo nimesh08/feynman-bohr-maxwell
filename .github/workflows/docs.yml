@@ -39,10 +39,13 @@ jobs:
   deploy-docs:
     needs: build-docs
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Check GitHub Pages configuration
+        id: pages_config
+        uses: actions/configure-pages@v5
+        continue-on-error: true
+
       - name: Deploy to GitHub Pages
+        if: steps.pages_config.outcome == 'success'
         id: deployment
         uses: actions/deploy-pages@v4
