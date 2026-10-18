@@ -61,6 +61,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--noisy", action="store_true", help="Enable hardware-calibrated noise simulation")
     parser.add_argument("--seed", type=int, default=42, help="Random seed for shot sampling")
     parser.add_argument("--live", action="store_true", help="Perform live network submission to cloud QPU")
+    parser.add_argument(
+        "--braket-device",
+        default=None,
+        help="Optional AWS Braket device alias (e.g. sv1, dm1, iqm_garnet, aqt_ibex_q1, quera_aquila) or ARN",
+    )
+    parser.add_argument(
+        "--wait-timeout",
+        type=float,
+        default=60.0,
+        help="Maximum seconds to poll a live cloud quantum task before returning queued receipt (default: 60)",
+    )
     parser.add_argument("-o", "--output", default=None, help="Write JSON submission receipt to path")
 
     args = parser.parse_args(argv)
@@ -79,6 +90,8 @@ def main(argv: list[str] | None = None) -> int:
             seed=args.seed,
             program=prog,
             live=args.live,
+            braket_device=args.braket_device,
+            wait_timeout_seconds=args.wait_timeout,
         )
     except (GateVerificationError, ValueError, FileNotFoundError, PermissionError) as exc:
         print(f"maxwell-submit error: {exc}", file=sys.stderr)

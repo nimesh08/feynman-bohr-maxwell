@@ -68,6 +68,8 @@ def submit_artifact(
     program: MaxwellProgram | None = None,
     api_key: ApiKey | str | None = None,
     live: bool = False,
+    braket_device: str | None = None,
+    wait_timeout_seconds: float = 60.0,
 ) -> SubmissionReceipt:
     """Verify the 7-point gate and submit the compiled artifact to the chosen provider."""
     gate_result = check_gate(
@@ -77,7 +79,13 @@ def submit_artifact(
         max_cost_usd=max_cost_usd,
         live=live,
     )
-    adapter = get_adapter(provider, noisy=noisy, seed=seed)
+    adapter = get_adapter(
+        provider,
+        noisy=noisy,
+        seed=seed,
+        braket_device=braket_device,
+        wait_timeout_seconds=wait_timeout_seconds,
+    )
     wrapped_key = ApiKey(api_key) if isinstance(api_key, str) else api_key
     return adapter.submit(
         gate_result=gate_result,
@@ -86,3 +94,4 @@ def submit_artifact(
         program=program,
         live=live,
     )
+

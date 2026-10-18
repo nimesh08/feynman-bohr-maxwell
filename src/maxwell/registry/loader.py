@@ -329,6 +329,17 @@ def _build_parametric_topology(
                 add_edge(q, q + 1)
         return edges
 
+    if topology_name == "crystal_20":
+        garnet_edges = [
+            (0, 1), (0, 3), (1, 4), (2, 3), (2, 7), (3, 4), (3, 8), (4, 5),
+            (4, 9), (5, 6), (5, 10), (6, 11), (7, 8), (7, 12), (8, 9), (8, 13),
+            (9, 10), (9, 14), (10, 11), (10, 15), (11, 16), (12, 13), (13, 14),
+            (13, 17), (14, 15), (14, 18), (15, 16), (15, 19), (17, 18), (18, 19),
+        ]
+        for u, v in garnet_edges:
+            add_edge(u, v)
+        return edges
+
     # Default: 2D square/rectangular grid (Crystal, Sycamore, Willow, Ankaa, Neutral Atom 2D)
     cols = max(2, int(math.ceil(math.sqrt(num_qubits))))
     for q in range(num_qubits):

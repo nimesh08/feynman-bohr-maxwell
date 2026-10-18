@@ -244,12 +244,18 @@ def _cmd_submit(args: argparse.Namespace) -> int:
             seed=args.seed,
             program=prog,
             live=args.live,
+            braket_device=args.braket_device,
+            wait_timeout_seconds=args.wait_timeout,
         )
     except (GateVerificationError, ValueError, FileNotFoundError, PermissionError) as exc:
         print(f"fbm submit error: {exc}", file=sys.stderr)
         return 1
 
-    print(json.dumps(receipt.to_dict(), indent=2))
+    out_text = json.dumps(receipt.to_dict(), indent=2)
+    if args.output:
+        Path(args.output).write_text(out_text + "\n", encoding="utf-8")
+    else:
+        print(out_text)
     return 0
 
 
@@ -330,6 +336,9 @@ def main(argv: list[str] | None = None) -> int:
     p_sub.add_argument("--noisy", action="store_true")
     p_sub.add_argument("--seed", type=int, default=42)
     p_sub.add_argument("--live", action="store_true")
+    p_sub.add_argument("--braket-device", default=None)
+    p_sub.add_argument("--wait-timeout", type=float, default=60.0)
+    p_sub.add_argument("-o", "--output", default=None)
     p_sub.set_defaults(func=_cmd_submit)
 
     p_srv = sub.add_parser("serve", help="Run JSON-RPC 2.0 / HTTP language-agnostic server")

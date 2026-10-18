@@ -141,21 +141,45 @@ def emit_qasm3_braket(program: MaxwellProgram, chip: ChipRecord | None = None) -
     base = chip.index_base
 
     box_lines: list[str] = []
-    meas_lines: list[str] = []
+    meas_pairs: list[tuple[int, str]] = []
+
+    gate_map = {
+        "r": "prx",
+        "rxx": "xx",
+        "rzz": "zz",
+        "cx": "cnot",
+    }
 
     for inst in program.instructions:
         g = inst.gate.lower()
         q_args = [f"${p + base}" for p in inst.qubits]
         if g == "measure":
             b = inst.clbits[0] if inst.clbits else 0
-            meas_lines.append(f"c[{b}] = measure {q_args[0]};")
+            meas_pairs.append((b, f"c[{b}] = measure {q_args[0]};"))
         elif g == "barrier":
             continue
         elif g == "reset":
             box_lines.append(f"  reset {q_args[0]};")
         else:
-            p_str = f"({', '.join(_fmt_num(p) for p in inst.params)})" if inst.params else ""
-            box_lines.append(f"  {g}{p_str} {', '.join(q_args)};")
+            bg = gate_map.get(g, g)
+            params = list(inst.params)
+            if bg == "prx" and len(params) == 2:
+                theta, phi = params[0], params[1]
+                if theta < 0:
+                    theta = -theta
+                    phi = phi + math.pi
+                two_pi = 2.0 * math.pi
+                theta = theta % two_pi
+                if abs(theta) < 1e-12 or abs(theta - two_pi) < 1e-12:
+                    theta = 0.0
+                phi = phi % two_pi
+                if abs(phi) < 1e-12 or abs(phi - two_pi) < 1e-12:
+                    phi = 0.0
+                params = [theta, phi]
+            p_str = f"({', '.join(_fmt_num(p) for p in params)})" if params else ""
+            box_lines.append(f"  {bg}{p_str} {', '.join(q_args)};")
+
+    meas_lines = [line for _, line in sorted(meas_pairs, key=lambda item: item[0])]
 
     lines = [
         "OPENQASM 3.0;",

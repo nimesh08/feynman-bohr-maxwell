@@ -130,12 +130,19 @@ def emit_ahs_json(program: MaxwellProgram, chip: ChipRecord | None = None) -> st
     if chip is None:
         chip = load_chip(program.chip)
 
-    sites: list[list[float]] = []
+    raw_coords: list[tuple[float, float]] = [
+        chip.qubit_coords_um(p) for p in program.initial_layout
+    ]
+    min_x = min((c[0] for c in raw_coords), default=0.0)
+    min_y = min((c[1] for c in raw_coords), default=0.0)
+
+    sites: list[list[str]] = []
     filling: list[int] = []
-    for p in program.initial_layout:
-        x_um, y_um = chip.qubit_coords_um(p)
-        # Convert um to meters for Braket AHS schema
-        sites.append([round(x_um * 1e-6, 9), round(y_um * 1e-6, 9)])
+    for x_um, y_um in raw_coords:
+        # Shift to origin and convert um to meters (rounded to 1e-7 m resolution)
+        x_m = round((x_um - min_x) * 1e-6, 7)
+        y_m = round((y_um - min_y) * 1e-6, 7)
+        sites.append([f"{x_m:.7f}", f"{y_m:.7f}"])
         filling.append(1)
 
     payload = {
@@ -154,28 +161,37 @@ def emit_ahs_json(program: MaxwellProgram, chip: ChipRecord | None = None) -> st
                 {
                     "amplitude": {
                         "time_series": {
-                            "values": [0.0, 1.5e7, 1.5e7, 0.0],
-                            "times": [0.0, 2.5e-7, 3.75e-6, 4.0e-6],
+                            "values": ["0.0", "15000000.0", "15000000.0", "0.0"],
+                            "times": ["0.0", "0.00000025", "0.00000375", "0.000004"],
                         },
                         "pattern": "uniform",
                     },
                     "phase": {
-                        "time_series": {"values": [0.0, 0.0], "times": [0.0, 4.0e-6]},
+                        "time_series": {
+                            "values": ["0.0", "0.0"],
+                            "times": ["0.0", "0.000004"],
+                        },
                         "pattern": "uniform",
                     },
                     "detuning": {
                         "time_series": {
-                            "values": [-3.0e7, -3.0e7, 3.0e7, 3.0e7],
-                            "times": [0.0, 2.5e-7, 3.75e-6, 4.0e-6],
+                            "values": [
+                                "-30000000.0",
+                                "-30000000.0",
+                                "30000000.0",
+                                "30000000.0",
+                            ],
+                            "times": ["0.0", "0.00000025", "0.00000375", "0.000004"],
                         },
                         "pattern": "uniform",
                     },
                 }
             ],
-            "shiftingFields": [],
+            "localDetuning": [],
         },
     }
     return json.dumps(payload, indent=2) + "\n"
+
 
 
 def emit_blackbird(program: MaxwellProgram, chip: ChipRecord | None = None) -> str:
