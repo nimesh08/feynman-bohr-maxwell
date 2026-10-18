@@ -230,11 +230,11 @@ def build_all_60_chips() -> list[dict[str, Any]]:
 
     # 3. Rigetti (3 chips)
     rigetti_specs = [
-        ("rigetti_ankaa_3", "Ankaa", 84, "grid_84", "arn:aws:braket:us-west-1::device/qpu/rigetti/Ankaa-3", 0.30, 0.00090),
-        ("rigetti_cepheus_1", "Cepheus", 36, "grid_36", "arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1", 0.30, 0.00090),
-        ("rigetti_novera_qpu", "Novera", 9, "grid_9", "rigetti_novera_9q", 0.0, 0.0),
+        ("rigetti_ankaa_3", "Ankaa", 84, "grid_84", [], ["rx", "rz", "iswap", "cz"], "iswap", ["cz"], "arn:aws:braket:us-west-1::device/qpu/rigetti/Ankaa-3", 0.30, 0.00090),
+        ("rigetti_cepheus_1", "Cepheus", 108, "grid_108", [8], ["rx", "rz", "cz"], "cz", [], "arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1-108Q", 0.30, 0.00090),
+        ("rigetti_novera_qpu", "Novera", 9, "grid_9", [], ["rx", "rz", "iswap", "cz"], "iswap", ["cz"], "rigetti_novera_9q", 0.0, 0.0),
     ]
-    for name, fam, nq, topo, dev, ptask, pshot in rigetti_specs:
+    for name, fam, nq, topo, mq, ngates, ent, sec_ent, dev, ptask, pshot in rigetti_specs:
         chips.append(
             _base_record(
                 name=name,
@@ -245,9 +245,10 @@ def build_all_60_chips() -> list[dict[str, Any]]:
                 source="https://qcs.rigetti.com",
                 qubits=nq,
                 topology=topo,
-                native_gates=["rx", "rz", "iswap", "cz"],
-                entangler="iswap",
-                secondary_entanglers=["cz"],
+                missing_qubits=mq,
+                native_gates=ngates,
+                entangler=ent,
+                secondary_entanglers=sec_ent,
                 basis="rx_pi2_rz",
                 virtual_z="explicit",
                 reset=False,

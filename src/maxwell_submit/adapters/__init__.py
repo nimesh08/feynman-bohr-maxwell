@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import json
 import re
+import threading
 import time
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, ClassVar, Protocol
 
 from maxwell.ir import MaxwellProgram
 from maxwell_submit.credentials import ApiKey, resolve_api_key
@@ -491,9 +492,14 @@ class BraketAdapter(BaseVerbatimAdapter):
                 "program": json.loads(source_text),
             }
         else:
+            adapted_src = (
+                source_text
+                if "quantum-simulator/amazon/" in device_arn
+                else _adapt_qpu_verbatim_openqasm(source_text, device_arn)
+            )
             action = {
                 "type": "braket.ir.openqasm.program",
-                "source": source_text,
+                "source": adapted_src,
                 "inputs": {},
             }
         return {
@@ -527,16 +533,19 @@ class BraketAdapter(BaseVerbatimAdapter):
         resolved_key = api_key or resolve_api_key(self.provider_name, required=False)
         return self._submit_live(payload, gate_result, shots, resolved_key)
 
-    _BUCKET_CACHE: dict[tuple[str, str], str] = {}
-    _ACCOUNT_CACHE: dict[str, str] = {}
+    _CACHE_LOCK: ClassVar[threading.Lock] = threading.Lock()
+    _BUCKET_CACHE: ClassVar[dict[tuple[str, str], str]] = {}
+    _ACCOUNT_CACHE: ClassVar[dict[str, str]] = {}
 
     def _discover_or_create_braket_bucket(
         self, session: Any, region_name: str, account_id: str
     ) -> str:
         is_real_boto = type(session).__module__.startswith("boto")
         cache_key = (account_id, region_name)
-        if is_real_boto and cache_key in self._BUCKET_CACHE:
-            return self._BUCKET_CACHE[cache_key]
+        if is_real_boto:
+            with self._CACHE_LOCK:
+                if cache_key in self._BUCKET_CACHE:
+                    return self._BUCKET_CACHE[cache_key]
 
         s3 = session.client("s3", region_name=region_name)
         buckets = [b["Name"] for b in s3.list_buckets().get("Buckets", [])]
@@ -547,7 +556,8 @@ class BraketAdapter(BaseVerbatimAdapter):
         for cand in preferred:
             if cand in buckets:
                 if is_real_boto:
-                    self._BUCKET_CACHE[cache_key] = cand
+                    with self._CACHE_LOCK:
+                        self._BUCKET_CACHE[cache_key] = cand
                 return cand
         for b_name in buckets:
             if b_name.startswith("amazon-braket-"):
@@ -556,7 +566,8 @@ class BraketAdapter(BaseVerbatimAdapter):
                     b_region = loc or "us-east-1"
                     if b_region == region_name:
                         if is_real_boto:
-                            self._BUCKET_CACHE[cache_key] = str(b_name)
+                            with self._CACHE_LOCK:
+                                self._BUCKET_CACHE[cache_key] = str(b_name)
                         return str(b_name)
                 except Exception:
                     continue
@@ -573,7 +584,8 @@ class BraketAdapter(BaseVerbatimAdapter):
             if "BucketAlreadyOwnedByYou" not in str(exc) and "BucketAlreadyExists" not in str(exc):
                 raise
         if is_real_boto:
-            self._BUCKET_CACHE[cache_key] = new_bucket
+            with self._CACHE_LOCK:
+                self._BUCKET_CACHE[cache_key] = new_bucket
         return new_bucket
 
     def _submit_live(
@@ -603,13 +615,18 @@ class BraketAdapter(BaseVerbatimAdapter):
             )
 
         is_real_boto = type(session).__module__.startswith("boto")
-        if is_real_boto and region_name in self._ACCOUNT_CACHE:
-            account_id = self._ACCOUNT_CACHE[region_name]
+        cached_account: str | None = None
+        if is_real_boto:
+            with self._CACHE_LOCK:
+                cached_account = self._ACCOUNT_CACHE.get(region_name)
+        if cached_account is not None:
+            account_id = cached_account
         else:
             sts = session.client("sts", region_name=region_name)
             account_id = str(sts.get_caller_identity()["Account"])
             if is_real_boto:
-                self._ACCOUNT_CACHE[region_name] = account_id
+                with self._CACHE_LOCK:
+                    self._ACCOUNT_CACHE[region_name] = account_id
         bucket_name = self._discover_or_create_braket_bucket(
             session, region_name, account_id
         )

@@ -6,21 +6,20 @@ modality: superconducting_transmon
 status: live
 as_of: '2026-10-18'
 source: https://qcs.rigetti.com
-qubits: 36
-topology: grid_36
+qubits: 108
+topology: grid_108
 directed_2q: false
-missing_qubits: []
+missing_qubits:
+- 8
 missing_edges: []
 contiguous_qubits: false
 index_base: 0
 native_gates:
 - rx
 - rz
-- iswap
 - cz
-entangler: iswap
-secondary_entanglers:
-- cz
+entangler: cz
+secondary_entanglers: []
 basis: rx_pi2_rz
 virtual_z: explicit
 angle_unit: radians

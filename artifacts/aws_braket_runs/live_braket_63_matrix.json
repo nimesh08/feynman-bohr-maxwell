@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "account_id": "111120148237",
   "total_tasks": 63,
-  "elapsed_seconds": 32.27,
+  "elapsed_seconds": 20.05,
   "status_summary": {
     "COMPLETED": 23,
     "QUEUED": 40
@@ -666,7 +666,7 @@
       },
       "counts": {},
       "probabilities": {},
-      "artifact_sha256": "1cb297e9b1b48a4f120b4796d5041a8015b6c90a0c3c7ec24eb313eb7f821c67"
+      "artifact_sha256": "37c9e29803a5db41e61cced2b372c4a2f109a9bbafbe06b507620ca8b6a1d0ed"
     },
     {
       "target": "iqm_garnet",
@@ -689,7 +689,7 @@
       },
       "counts": {},
       "probabilities": {},
-      "artifact_sha256": "8e45fb67377c01a5f6eb5b535a544036e442af6b9a9ea05a602c36a55eebb6ee"
+      "artifact_sha256": "f5614577341a71f3157b6c68873bee5b241d923d5485d9f9466edb0e88a6644b"
     },
     {
       "target": "iqm_garnet",
@@ -735,7 +735,7 @@
       },
       "counts": {},
       "probabilities": {},
-      "artifact_sha256": "5894a4733a1566fef2a36f0234e66c7dd10f28102ed050762ff3f76e67ea0f89"
+      "artifact_sha256": "006e5d85711828456bcd0265ec87fb97fe0bd76a6fa51ff1b4e4537d0f00610a"
     },
     {
       "target": "iqm_garnet",
@@ -758,7 +758,7 @@
       },
       "counts": {},
       "probabilities": {},
-      "artifact_sha256": "f7c209e6339f91b60c0a9bd0551272b771a2611b3570346690362d93f940b4c4"
+      "artifact_sha256": "71ae15b5edc025d8ef513f365440793aa584c0436f4798f1c3501f465cf95305"
     },
     {
       "target": "iqm_garnet",
@@ -827,7 +827,7 @@
       },
       "counts": {},
       "probabilities": {},
-      "artifact_sha256": "d154716fe35c1023fd31d0e5896d61390530ac6b31abbd58fd65a51fe8ad2e92"
+      "artifact_sha256": "14ec4102a5d1d68787c10a9c0cc015aedfab386b969d74e1372c63a2b507c097"
     },
     {
       "target": "iqm_emerald",
@@ -850,7 +850,7 @@
       },
       "counts": {},
       "probabilities": {},
-      "artifact_sha256": "74a4308a3fc2f56c9d84061d46637b2afb7c73d7bfc1fb9c55d5ef5da1599e7f"
+      "artifact_sha256": "f5614577341a71f3157b6c68873bee5b241d923d5485d9f9466edb0e88a6644b"
     },
     {
       "target": "iqm_emerald",
@@ -896,7 +896,7 @@
       },
       "counts": {},
       "probabilities": {},
-      "artifact_sha256": "5272364c80e79a95702b7a3d3e299adca3adc3e6d2d9970674fe2f2acc1b6bed"
+      "artifact_sha256": "2abf98beec6675bf32d19d49e260e2bad1678bf2a114c8ac9d692bbe427af877"
     },
     {
       "target": "iqm_emerald",
@@ -919,7 +919,7 @@
       },
       "counts": {},
       "probabilities": {},
-      "artifact_sha256": "f1f0f01ef6f87648949c2efa9fb835eae1879d5b4ac8df3a66400c8ad7b240ef"
+      "artifact_sha256": "721f720bcf2a48a44e86b0374bdf9d5be4f425397513c0ce57a083f425eb0ff6"
     },
     {
       "target": "iqm_emerald",
@@ -987,11 +987,11 @@
       "device_arn": "arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1-108Q",
       "region": "us-west-1",
       "shots": 100,
-      "quantum_task_arn": "arn:aws:braket:us-west-1:111120148237:quantum-task/a02bd4b2-9201-4581-b1d3-8a0b49a6992e",
+      "quantum_task_arn": "arn:aws:braket:us-west-1:111120148237:quantum-task/646dfc56-7e82-4b39-8c71-14d837fc95a4",
       "status": "COMPLETED",
       "reused_existing_task": false,
       "s3_bucket": "amazon-braket-us-west-1-111120148237",
-      "s3_directory": "fbm-tasks/rigetti_cepheus_1/539a98183896/a02bd4b2-9201-4581-b1d3-8a0b49a6992e",
+      "s3_directory": "fbm-tasks/rigetti_cepheus_1/9336573f3bb5/646dfc56-7e82-4b39-8c71-14d837fc95a4",
       "queue_info": {
         "queue": "QUANTUM_TASKS_QUEUE",
         "position": "None",
@@ -999,26 +999,26 @@
         "message": "Task is in COMPLETED status. AmazonBraket does not show queue position for this status."
       },
       "counts": {
-        "101": 19,
-        "100": 15,
-        "010": 13,
-        "111": 13,
-        "011": 12,
-        "001": 11,
-        "110": 9,
-        "000": 8
+        "111": 18,
+        "011": 16,
+        "100": 14,
+        "101": 13,
+        "110": 13,
+        "000": 9,
+        "010": 9,
+        "001": 8
       },
       "probabilities": {
-        "101": 0.19,
-        "100": 0.15,
-        "010": 0.13,
-        "111": 0.13,
-        "011": 0.12,
-        "001": 0.11,
-        "110": 0.09,
-        "000": 0.08
+        "111": 0.18,
+        "011": 0.16,
+        "100": 0.14,
+        "101": 0.13,
+        "110": 0.13,
+        "000": 0.09,
+        "010": 0.09,
+        "001": 0.08
       },
-      "artifact_sha256": "539a9818389685ad34a79d03c19d9e68855e598ad713263c845a0ef0e2e0399c"
+      "artifact_sha256": "9336573f3bb51fe2bee003dba76adce9b5cf157bb125464cb00182001c1b8b0e"
     },
     {
       "target": "rigetti_cepheus_1_108q",
@@ -1029,11 +1029,11 @@
       "device_arn": "arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1-108Q",
       "region": "us-west-1",
       "shots": 100,
-      "quantum_task_arn": "arn:aws:braket:us-west-1:111120148237:quantum-task/9c77c2de-87ec-4120-9fd0-bc873dc5f795",
+      "quantum_task_arn": "arn:aws:braket:us-west-1:111120148237:quantum-task/7cec1188-211d-4a6f-b8c0-0686a75336f5",
       "status": "COMPLETED",
       "reused_existing_task": false,
       "s3_bucket": "amazon-braket-us-west-1-111120148237",
-      "s3_directory": "fbm-tasks/rigetti_cepheus_1/7e7de9e30aab/9c77c2de-87ec-4120-9fd0-bc873dc5f795",
+      "s3_directory": "fbm-tasks/rigetti_cepheus_1/734a10a361ab/7cec1188-211d-4a6f-b8c0-0686a75336f5",
       "queue_info": {
         "queue": "QUANTUM_TASKS_QUEUE",
         "position": "None",
@@ -1041,42 +1041,24 @@
         "message": "Task is in COMPLETED status. AmazonBraket does not show queue position for this status."
       },
       "counts": {
-        "0110": 11,
-        "1100": 10,
-        "0010": 9,
-        "1101": 9,
-        "1000": 8,
-        "0100": 7,
-        "0000": 5,
-        "0001": 5,
-        "1001": 5,
-        "1010": 5,
-        "1011": 5,
-        "1110": 5,
-        "1111": 5,
-        "0011": 4,
-        "0101": 4,
-        "0111": 3
+        "0101": 72,
+        "0111": 13,
+        "0001": 7,
+        "0100": 4,
+        "0000": 2,
+        "1001": 1,
+        "1111": 1
       },
       "probabilities": {
-        "0110": 0.11,
-        "1100": 0.1,
-        "0010": 0.09,
-        "1101": 0.09,
-        "1000": 0.08,
-        "0100": 0.07,
-        "0000": 0.05,
-        "0001": 0.05,
-        "1001": 0.05,
-        "1010": 0.05,
-        "1011": 0.05,
-        "1110": 0.05,
-        "1111": 0.05,
-        "0011": 0.04,
-        "0101": 0.04,
-        "0111": 0.03
+        "0101": 0.72,
+        "0111": 0.13,
+        "0001": 0.07,
+        "0100": 0.04,
+        "0000": 0.02,
+        "1001": 0.01,
+        "1111": 0.01
       },
-      "artifact_sha256": "7e7de9e30aaba2a51c3b4cc2e36eb9560e2bdf85148ef1a7fc03338fad572c3d"
+      "artifact_sha256": "734a10a361ab03d02624b23a5e99ae606a618d0b7c12212e3b7bf1b95536be29"
     },
     {
       "target": "rigetti_cepheus_1_108q",
@@ -1145,11 +1127,11 @@
       "device_arn": "arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1-108Q",
       "region": "us-west-1",
       "shots": 100,
-      "quantum_task_arn": "arn:aws:braket:us-west-1:111120148237:quantum-task/42934920-9820-4a40-ab70-489d5fc03dee",
+      "quantum_task_arn": "arn:aws:braket:us-west-1:111120148237:quantum-task/816872c1-7d38-41f9-a407-f5ac876f8af8",
       "status": "COMPLETED",
       "reused_existing_task": false,
       "s3_bucket": "amazon-braket-us-west-1-111120148237",
-      "s3_directory": "fbm-tasks/rigetti_cepheus_1/935c919ab7fa/42934920-9820-4a40-ab70-489d5fc03dee",
+      "s3_directory": "fbm-tasks/rigetti_cepheus_1/f9e6dc1c01ad/816872c1-7d38-41f9-a407-f5ac876f8af8",
       "queue_info": {
         "queue": "QUANTUM_TASKS_QUEUE",
         "position": "None",
@@ -1157,30 +1139,32 @@
         "message": "Task is in COMPLETED status. AmazonBraket does not show queue position for this status."
       },
       "counts": {
-        "1001": 37,
-        "1000": 26,
-        "1011": 9,
-        "0000": 8,
-        "1010": 7,
-        "0001": 6,
-        "0010": 4,
-        "0011": 1,
-        "0100": 1,
-        "1101": 1
+        "1001": 44,
+        "1000": 14,
+        "1011": 13,
+        "0001": 11,
+        "0000": 5,
+        "1010": 3,
+        "1101": 3,
+        "0010": 2,
+        "0011": 2,
+        "0111": 2,
+        "0110": 1
       },
       "probabilities": {
-        "1001": 0.37,
-        "1000": 0.26,
-        "1011": 0.09,
-        "0000": 0.08,
-        "1010": 0.07,
-        "0001": 0.06,
-        "0010": 0.04,
-        "0011": 0.01,
-        "0100": 0.01,
-        "1101": 0.01
+        "1001": 0.44,
+        "1000": 0.14,
+        "1011": 0.13,
+        "0001": 0.11,
+        "0000": 0.05,
+        "1010": 0.03,
+        "1101": 0.03,
+        "0010": 0.02,
+        "0011": 0.02,
+        "0111": 0.02,
+        "0110": 0.01
       },
-      "artifact_sha256": "935c919ab7fa639615a8f513d6eb3bf5d6e26b9edef7a16b33760dfb14837862"
+      "artifact_sha256": "f9e6dc1c01ad8a986c3e6c9b4513f33cffdcf49582910f30e3a525b0e25fde9b"
     },
     {
       "target": "rigetti_cepheus_1_108q",
@@ -1191,11 +1175,11 @@
       "device_arn": "arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1-108Q",
       "region": "us-west-1",
       "shots": 100,
-      "quantum_task_arn": "arn:aws:braket:us-west-1:111120148237:quantum-task/785f49de-6063-445b-9e6e-d142538c363c",
+      "quantum_task_arn": "arn:aws:braket:us-west-1:111120148237:quantum-task/609a8310-0158-4c34-99d6-3ca611c81fcf",
       "status": "COMPLETED",
       "reused_existing_task": false,
       "s3_bucket": "amazon-braket-us-west-1-111120148237",
-      "s3_directory": "fbm-tasks/rigetti_cepheus_1/ca59ffe12c8b/785f49de-6063-445b-9e6e-d142538c363c",
+      "s3_directory": "fbm-tasks/rigetti_cepheus_1/33d54c47983b/609a8310-0158-4c34-99d6-3ca611c81fcf",
       "queue_info": {
         "queue": "QUANTUM_TASKS_QUEUE",
         "position": "None",
@@ -1203,106 +1187,106 @@
         "message": "Task is in COMPLETED status. AmazonBraket does not show queue position for this status."
       },
       "counts": {
-        "010011": 5,
-        "011000": 4,
-        "011100": 4,
-        "111011": 4,
-        "111111": 4,
-        "000100": 3,
-        "001001": 3,
-        "001101": 3,
-        "010001": 3,
-        "011011": 3,
-        "011101": 3,
-        "011110": 3,
-        "011111": 3,
-        "101110": 3,
-        "111100": 3,
-        "000001": 2,
+        "010010": 6,
+        "010011": 6,
+        "010110": 5,
+        "101101": 5,
+        "110000": 5,
+        "000000": 4,
+        "010000": 4,
+        "010100": 4,
+        "011110": 4,
+        "001110": 3,
+        "011100": 3,
+        "111010": 3,
         "000010": 2,
-        "000111": 2,
-        "001000": 2,
+        "000011": 2,
+        "000100": 2,
+        "000101": 2,
         "001010": 2,
-        "001011": 2,
-        "001111": 2,
-        "010010": 2,
-        "010100": 2,
-        "010110": 2,
-        "011001": 2,
-        "100011": 2,
-        "110100": 2,
-        "110110": 2,
-        "111000": 2,
-        "111001": 2,
-        "000011": 1,
+        "001101": 2,
+        "010001": 2,
+        "011000": 2,
+        "100000": 2,
+        "101011": 2,
+        "111011": 2,
+        "111110": 2,
+        "000001": 1,
         "000110": 1,
+        "001000": 1,
+        "001001": 1,
         "001100": 1,
-        "001110": 1,
-        "010000": 1,
         "010101": 1,
-        "010111": 1,
-        "100001": 1,
+        "011001": 1,
+        "011010": 1,
+        "011101": 1,
         "100100": 1,
+        "100111": 1,
         "101000": 1,
         "101001": 1,
+        "101010": 1,
         "101100": 1,
         "101111": 1,
+        "110001": 1,
         "110010": 1,
+        "110011": 1,
+        "110100": 1,
+        "110110": 1,
         "110111": 1,
-        "111101": 1,
-        "111110": 1
+        "111100": 1,
+        "111101": 1
       },
       "probabilities": {
-        "010011": 0.05,
-        "011000": 0.04,
-        "011100": 0.04,
-        "111011": 0.04,
-        "111111": 0.04,
-        "000100": 0.03,
-        "001001": 0.03,
-        "001101": 0.03,
-        "010001": 0.03,
-        "011011": 0.03,
-        "011101": 0.03,
-        "011110": 0.03,
-        "011111": 0.03,
-        "101110": 0.03,
-        "111100": 0.03,
-        "000001": 0.02,
+        "010010": 0.06,
+        "010011": 0.06,
+        "010110": 0.05,
+        "101101": 0.05,
+        "110000": 0.05,
+        "000000": 0.04,
+        "010000": 0.04,
+        "010100": 0.04,
+        "011110": 0.04,
+        "001110": 0.03,
+        "011100": 0.03,
+        "111010": 0.03,
         "000010": 0.02,
-        "000111": 0.02,
-        "001000": 0.02,
+        "000011": 0.02,
+        "000100": 0.02,
+        "000101": 0.02,
         "001010": 0.02,
-        "001011": 0.02,
-        "001111": 0.02,
-        "010010": 0.02,
-        "010100": 0.02,
-        "010110": 0.02,
-        "011001": 0.02,
-        "100011": 0.02,
-        "110100": 0.02,
-        "110110": 0.02,
-        "111000": 0.02,
-        "111001": 0.02,
-        "000011": 0.01,
+        "001101": 0.02,
+        "010001": 0.02,
+        "011000": 0.02,
+        "100000": 0.02,
+        "101011": 0.02,
+        "111011": 0.02,
+        "111110": 0.02,
+        "000001": 0.01,
         "000110": 0.01,
+        "001000": 0.01,
+        "001001": 0.01,
         "001100": 0.01,
-        "001110": 0.01,
-        "010000": 0.01,
         "010101": 0.01,
-        "010111": 0.01,
-        "100001": 0.01,
+        "011001": 0.01,
+        "011010": 0.01,
+        "011101": 0.01,
         "100100": 0.01,
+        "100111": 0.01,
         "101000": 0.01,
         "101001": 0.01,
+        "101010": 0.01,
         "101100": 0.01,
         "101111": 0.01,
+        "110001": 0.01,
         "110010": 0.01,
+        "110011": 0.01,
+        "110100": 0.01,
+        "110110": 0.01,
         "110111": 0.01,
-        "111101": 0.01,
-        "111110": 0.01
+        "111100": 0.01,
+        "111101": 0.01
       },
-      "artifact_sha256": "ca59ffe12c8bc44b18512689c3b8960a226915fcaba6c65a779692730c46917f"
+      "artifact_sha256": "33d54c47983b1e56a2c26235a74dc349df54af1a2af0870fe20968ab5fed0afe"
     },
     {
       "target": "rigetti_cepheus_1_108q",
@@ -1468,7 +1452,7 @@
       },
       "counts": {},
       "probabilities": {},
-      "artifact_sha256": "e5f55e76f72b37dfcc64291b175f80380140edaeb7d34328400e4678de4b69ed"
+      "artifact_sha256": "50a282e40b16b0534177494e69bf4a531ab81b974b52090af094d2c2b478c83c"
     },
     {
       "target": "ionq_forte_1",
@@ -1491,7 +1475,7 @@
       },
       "counts": {},
       "probabilities": {},
-      "artifact_sha256": "545139c063c3d708d5ad796a6b46caec0f971887bbfb8de760ca4852f7da3651"
+      "artifact_sha256": "73d871e1d02f8b6d42337b10bc4cf9ca4f1a9016ee59422acf7cc74982018d23"
     },
     {
       "target": "ionq_forte_1",
@@ -1537,7 +1521,7 @@
       },
       "counts": {},
       "probabilities": {},
-      "artifact_sha256": "e82844325f3ca620e3807e3888e27d6247787ac6268d5cf17eee1a4c6abc6be0"
+      "artifact_sha256": "0b0a3d75ea16a9971426f284ed9511e85f785f3d0c165fe50454e48f090ee999"
     },
     {
       "target": "ionq_forte_1",
@@ -1560,7 +1544,7 @@
       },
       "counts": {},
       "probabilities": {},
-      "artifact_sha256": "60eed038e8a2ce0b6f7be7a55b7c8bfb33e4e6ae2f1a23a6be8253e10ae46c9d"
+      "artifact_sha256": "f4c801453661c2d33ac28604d720324879f15bec92dddfe04de5a222f3c07e83"
     },
     {
       "target": "ionq_forte_1",
@@ -1629,7 +1613,7 @@
       },
       "counts": {},
       "probabilities": {},
-      "artifact_sha256": "e5f55e76f72b37dfcc64291b175f80380140edaeb7d34328400e4678de4b69ed"
+      "artifact_sha256": "50a282e40b16b0534177494e69bf4a531ab81b974b52090af094d2c2b478c83c"
     },
     {
       "target": "ionq_forte_enterprise_1",
@@ -1652,7 +1636,7 @@
       },
       "counts": {},
       "probabilities": {},
-      "artifact_sha256": "545139c063c3d708d5ad796a6b46caec0f971887bbfb8de760ca4852f7da3651"
+      "artifact_sha256": "73d871e1d02f8b6d42337b10bc4cf9ca4f1a9016ee59422acf7cc74982018d23"
     },
     {
       "target": "ionq_forte_enterprise_1",
@@ -1698,7 +1682,7 @@
       },
       "counts": {},
       "probabilities": {},
-      "artifact_sha256": "e82844325f3ca620e3807e3888e27d6247787ac6268d5cf17eee1a4c6abc6be0"
+      "artifact_sha256": "0b0a3d75ea16a9971426f284ed9511e85f785f3d0c165fe50454e48f090ee999"
     },
     {
       "target": "ionq_forte_enterprise_1",
@@ -1721,7 +1705,7 @@
       },
       "counts": {},
       "probabilities": {},
-      "artifact_sha256": "60eed038e8a2ce0b6f7be7a55b7c8bfb33e4e6ae2f1a23a6be8253e10ae46c9d"
+      "artifact_sha256": "f4c801453661c2d33ac28604d720324879f15bec92dddfe04de5a222f3c07e83"
     },
     {
       "target": "ionq_forte_enterprise_1",
@@ -1790,7 +1774,7 @@
       },
       "counts": {},
       "probabilities": {},
-      "artifact_sha256": "745830a539baa292bb2760a2c8827968b2fa87f229084deb69e9c257b4d2e30a"
+      "artifact_sha256": "6e607e18e5c70c852e9007b9bb760b6028178b33d700778ff7a61a9122136cfc"
     },
     {
       "target": "aqt_ibex_q1",
@@ -1813,7 +1797,7 @@
       },
       "counts": {},
       "probabilities": {},
-      "artifact_sha256": "1d3e0fd31bca8c8f1058674d80cbdad5c3f949c555eab2d2181ebc8d4a815f15"
+      "artifact_sha256": "ca3c5c3511045c968cbc4e37c1a97807b4b6d80ebac47cca743539091ed04147"
     },
     {
       "target": "aqt_ibex_q1",
@@ -1882,7 +1866,7 @@
       },
       "counts": {},
       "probabilities": {},
-      "artifact_sha256": "43c0060977c151b4546a74175d0bf57ecfb51cd4dd58092e0900e8843aca543b"
+      "artifact_sha256": "abeb0f649fb79a480f9f200a4ce2a544b170c82ecdabbb7c4e1c4837ed7144fd"
     },
     {
       "target": "aqt_ibex_q1",
@@ -1987,7 +1971,7 @@
       },
       "counts": {},
       "probabilities": {},
-      "artifact_sha256": "57e43719018e2b43c69d4086271de3722411e4a91bd46c8c9f12772a786f933e"
+      "artifact_sha256": "f04e1289d68e5e9f47a21d64241b8067100dfa95b8d7f32de404c120433dd385"
     },
     {
       "target": "quera_aquila",
@@ -2075,7 +2059,7 @@
       },
       "counts": {},
       "probabilities": {},
-      "artifact_sha256": "d172b8dbe50afeeb836ebc86726dd6718c5643586a8a22dabe0bac30b57f7588"
+      "artifact_sha256": "2628031167bf20a78e015ddf5d8a2701342423f3279ee367b18a0e1a2dd83b48"
     },
     {
       "target": "quera_aquila",

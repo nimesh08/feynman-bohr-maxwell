@@ -13,6 +13,7 @@ from typing import Any
 
 import pytest
 
+from bohr import optimize_bohr
 from feynman import compile_feynman_to_bohr
 from maxwell import compile_bohr_to_maxwell
 from maxwell_submit.adapters import (
@@ -157,11 +158,15 @@ def _compile_cell(
     shots = int(t_info["shots"])
 
     src_path = EXAMPLES_DIR / circuit_name
-    bohr = compile_feynman_to_bohr(src_path.read_text(encoding="utf-8"))
+    bohr = optimize_bohr(
+        compile_feynman_to_bohr(src_path.read_text(encoding="utf-8")),
+        opt_level=3,
+    )
     mxw = compile_bohr_to_maxwell(
         bohr,
         target_chip=chip,
         dialect=dialect,
+        opt_level=3,
         shots=shots,
     )
 
@@ -215,6 +220,7 @@ def _validate_prepared_cell(
                 assert dist >= 4.0e-6 - 1e-9, f"{circuit_name}: site distance {dist} < 4um"
     else:
         qpu_qasm = _adapt_qpu_verbatim_openqasm(source_text, device_arn)
+        assert source_text == qpu_qasm, f"{target} {circuit_name}: raw artifact required adaptation"
         assert "#pragma braket verbatim" in qpu_qasm
         for line in qpu_qasm.splitlines():
             s = line.strip()
@@ -325,6 +331,7 @@ def execute_live_63_matrix_parallel(
         **EXISTING_TASKS,
         **BATCH1_SUBMITTED_TASKS,
     }
+    saved_completed: dict[tuple[str, str], dict[str, Any]] = {}
     if MATRIX_JSON_PATH.exists():
         try:
             prev = json.loads(MATRIX_JSON_PATH.read_text(encoding="utf-8"))
@@ -332,7 +339,10 @@ def execute_live_63_matrix_parallel(
                 arn = entry.get("quantum_task_arn", "")
                 st = entry.get("status", "")
                 if arn.startswith("arn:aws:braket:") and st not in ("FAILED", "CANCELLED"):
-                    saved_arns[(str(entry["target"]), str(entry["circuit"]))] = str(arn)
+                    k = (str(entry["target"]), str(entry["circuit"]))
+                    saved_arns[k] = str(arn)
+                    if st == "COMPLETED" and entry.get("counts"):
+                        saved_completed[k] = entry
         except Exception:
             pass
 
@@ -342,7 +352,8 @@ def execute_live_63_matrix_parallel(
         sess = boto3.Session(region_name=reg)
         sts = sess.client("sts", region_name=reg)
         acct = str(sts.get_caller_identity()["Account"])
-        BraketAdapter._ACCOUNT_CACHE[reg] = acct
+        with BraketAdapter._CACHE_LOCK:
+            BraketAdapter._ACCOUNT_CACHE[reg] = acct
         probe_adapter._discover_or_create_braket_bucket(sess, reg, acct)
 
     pairs = [
@@ -372,6 +383,28 @@ def execute_live_63_matrix_parallel(
         key = (target, cname)
         reused = key in saved_arns
         if reused:
+            if key in saved_completed:
+                prev_entry = saved_completed[key]
+                return {
+                    "target": target,
+                    "chip": str(t_info["chip"]),
+                    "circuit": cname,
+                    "logical_qubits": int(mxw.num_qubits),
+                    "dialect": str(t_info["dialect"]),
+                    "device_arn": device_arn,
+                    "region": region,
+                    "shots": int(prev_entry.get("shots", shots)),
+                    "quantum_task_arn": str(prev_entry["quantum_task_arn"]),
+                    "status": "COMPLETED",
+                    "reused_existing_task": key in EXISTING_TASKS,
+                    "s3_bucket": str(prev_entry.get("s3_bucket", "")),
+                    "s3_directory": str(prev_entry.get("s3_directory", "")),
+                    "queue_info": prev_entry.get("queue_info"),
+                    "counts": dict(prev_entry["counts"]),
+                    "probabilities": dict(prev_entry["probabilities"]),
+                    "artifact_sha256": str(prev_entry.get("artifact_sha256", gate_res.computed_sha256)),
+                }
+
             task_arn = saved_arns[key]
             session = boto3.Session(region_name=region)
             braket = session.client("braket", region_name=region)
@@ -568,6 +601,49 @@ def execute_live_63_matrix_parallel(
 
     shutil.rmtree(work_dir, ignore_errors=True)
     return report
+
+
+def test_rigetti_cepheus_108q_registry_and_o3_synthesis() -> None:
+    """Verify Rigetti Cepheus-1-108Q 12x9 topology, native cz synthesis at -O3, and BraketAdapter lock."""
+    from fbm import compile_source_to_maxwell
+    from maxwell import load_chip
+
+    chip = load_chip("rigetti_cepheus_1")
+    assert chip.qubits == 108
+    assert chip.topology == "grid_108"
+    assert chip.missing_qubits == (8,)
+    assert chip.native_gates == ("rx", "rz", "cz")
+    assert chip.entangler == "cz"
+    assert chip.secondary_entanglers == ()
+
+    edges = chip.get_coupling_edges()
+    assert len(edges) == 386
+    for u, v in edges:
+        assert u != 8 and v != 8
+        assert abs(u - v) in (1, 9)
+
+    grover_src = (EXAMPLES_DIR / "grover_3q_101.fyn").read_text(encoding="utf-8")
+    res = compile_source_to_maxwell(
+        grover_src,
+        target_chip="rigetti_cepheus_1",
+        dialect="qasm3-braket",
+        opt_level=3,
+    )
+    ops = {inst.op for inst in res.maxwell_result.program.instructions}
+    assert "iswap" not in ops
+    assert ops.issubset({"rx", "rz", "cz", "measure"})
+    assert "rx(3.14159" not in res.maxwell_result.artifact_text
+    assert "$8" not in res.maxwell_result.artifact_text
+
+    qft_src = (EXAMPLES_DIR / "qft_4q_roundtrip.fyn").read_text(encoding="utf-8")
+    qft_res = compile_source_to_maxwell(
+        qft_src,
+        target_chip="rigetti_cepheus_1",
+        dialect="qasm3-braket",
+        opt_level=3,
+    )
+    assert qft_res.maxwell_result.manifest["metrics"]["count_2q"] == 0
+    assert hasattr(BraketAdapter, "_CACHE_LOCK")
 
 
 @pytest.mark.skipif(

@@ -211,7 +211,11 @@ class ChipRecord:
     def qubit_coords_um(self, q: int) -> tuple[float, float]:
         """Return 2D physical coordinates (x, y) in micrometers (or grid units)."""
         spacing = self.modality_physics.atom_spacing_um or 4.5
-        cols = max(1, int(math.ceil(math.sqrt(self.qubits))))
+        cols = (
+            9
+            if self.topology == "grid_108"
+            else max(1, int(math.ceil(math.sqrt(self.qubits))))
+        )
         row = q // cols
         col = q % cols
         if self.topology.startswith("kagome") or self.topology.startswith("triangular"):
@@ -222,7 +226,11 @@ class ChipRecord:
 
     def grid_row_col(self, q: int) -> tuple[int, int]:
         """Return (row, col) grid coordinates for Cirq GridQubit targets."""
-        cols = max(1, int(math.ceil(math.sqrt(self.qubits))))
+        cols = (
+            9
+            if self.topology == "grid_108"
+            else max(1, int(math.ceil(math.sqrt(self.qubits))))
+        )
         return (q // cols, q % cols)
 
 
@@ -340,8 +348,12 @@ def _build_parametric_topology(
             add_edge(u, v)
         return edges
 
-    # Default: 2D square/rectangular grid (Crystal, Sycamore, Willow, Ankaa, Neutral Atom 2D)
-    cols = max(2, int(math.ceil(math.sqrt(num_qubits))))
+    # Default: 2D square/rectangular grid (Crystal, Sycamore, Willow, Ankaa, Cepheus, Neutral Atom 2D)
+    cols = (
+        9
+        if topology_name == "grid_108"
+        else max(2, int(math.ceil(math.sqrt(num_qubits))))
+    )
     for q in range(num_qubits):
         r, c = divmod(q, cols)
         if c + 1 < cols and q + 1 < num_qubits:

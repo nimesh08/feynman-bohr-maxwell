@@ -201,6 +201,15 @@ def emit_qasm3_braket(program: MaxwellProgram, chip: ChipRecord | None = None) -
                 else:
                     half_pi = math.pi / 2.0
                     params = [max(-half_pi, min(half_pi, float(params[0])))]
+            elif bg == "rx" and len(params) == 1:
+                angle = float(params[0])
+                if abs(abs(angle) - math.pi) < 1e-6:
+                    half_pi_str = repr(math.pi / 2.0)
+                    box_lines.append(f"  rx({half_pi_str}) {', '.join(q_args)};")
+                    box_lines.append(f"  rx({half_pi_str}) {', '.join(q_args)};")
+                    continue
+                if abs(abs(angle) - (math.pi / 2.0)) < 1e-6:
+                    params = [math.copysign(math.pi / 2.0, angle)]
             if bg in ("rx", "zz"):
                 p_str = f"({', '.join(repr(float(p)) for p in params)})" if params else ""
             else:
