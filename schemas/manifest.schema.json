@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://feynman-bohr-maxwell.org/schemas/manifest.schema.json",
+  "title": "Maxwell Sidecar Manifest Schema v2",
+  "description": "Cryptographic sidecar manifest (.manifest.json) pairing a physical artifact with its chip, SHA-256 hash, layout, and post-selection contract.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "chip",
+    "dialect",
+    "artifact_sha256",
+    "num_qubits",
+    "num_clbits",
+    "initial_layout",
+    "final_layout",
+    "relabel",
+    "measured_bits",
+    "post_select",
+    "metrics"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 2
+    },
+    "schema": {
+      "type": "string"
+    },
+    "program_name": {
+      "type": "string"
+    },
+    "chip": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_chip": {
+      "type": "string",
+      "minLength": 1
+    },
+    "vendor": {
+      "type": "string"
+    },
+    "modality": {
+      "type": "string"
+    },
+    "dialect": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifact_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "num_qubits": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "logical_qubits": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "num_clbits": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "index_base": {
+      "type": "integer",
+      "enum": [0, 1]
+    },
+    "initial_layout": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0 }
+    },
+    "final_layout": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0 }
+    },
+    "relabel": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "measured_bits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["clbit", "physical_qubit", "logical_qubit"],
+        "properties": {
+          "clbit": { "type": "integer", "minimum": 0 },
+          "physical_qubit": { "type": "integer", "minimum": 0 },
+          "logical_qubit": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "post_select": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "enum": [0, 1] }
+    },
+    "estimated_cost_usd": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "estimated_fidelity": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  }
+}

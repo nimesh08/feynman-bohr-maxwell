@@ -1,0 +1,65 @@
+schema_version: 2
+name: xanadu_borealis
+vendor: xanadu
+family: Borealis
+modality: photonic
+status: live
+as_of: '2026-10-18'
+source: https://xanadu.ai
+qubits: 216
+topology: ring_216
+directed_2q: false
+missing_qubits: []
+missing_edges: []
+contiguous_qubits: false
+index_base: 0
+native_gates:
+- rx
+- rz
+- cz
+entangler: cz
+secondary_entanglers: []
+basis: zsx
+virtual_z: explicit
+angle_unit: radians
+angle_range: null
+reset: false
+mid_circuit_measure: false
+feedforward: none
+terminal_measure_only: true
+calibration:
+  t1_us:
+    median: 1000.0
+    per_qubit: {}
+  t2_us:
+    median: 1000.0
+    per_qubit: {}
+  gate_durations_ns:
+    1q: 10.0
+    rz: 0.0
+    2q: 25.0
+    measure: 1000.0
+    reset: 1200.0
+  gate_errors:
+    1q_median: 0.0008
+    2q_median: 0.0085
+    readout_median: 0.02
+    per_edge_2q: {}
+modality_physics:
+  rydberg_blockade_radius_um: null
+  atom_spacing_um: 4.5
+  interaction_zones: null
+  shuttle_latency_us: null
+  heralded_2q_success_prob: null
+submit:
+  provider: xanadu
+  adapter: local
+  dialect: blackbird
+  device: xanadu_borealis
+  max_shots: 100000
+  max_gates: 50000
+  pricing:
+    per_task_usd: 0.0
+    per_shot_usd: 0.0
+    per_minute_usd: 0.0
+  options: {}

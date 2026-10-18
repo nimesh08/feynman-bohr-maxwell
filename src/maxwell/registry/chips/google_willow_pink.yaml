@@ -1,0 +1,69 @@
+schema_version: 2
+name: google_willow_pink
+vendor: google
+family: Willow
+modality: superconducting_transmon
+status: live
+as_of: '2026-10-18'
+source: https://quantumai.google/hardware
+qubits: 105
+topology: willow_105
+directed_2q: false
+missing_qubits: []
+missing_edges: []
+contiguous_qubits: false
+index_base: 0
+native_gates:
+- phased_xz
+- rz
+- syc
+- sqrt_iswap
+- cz
+entangler: cz
+secondary_entanglers:
+- syc
+- sqrt_iswap
+basis: phased_xz
+virtual_z: absorbed
+angle_unit: radians
+angle_range: null
+reset: true
+mid_circuit_measure: true
+feedforward: limited
+terminal_measure_only: false
+calibration:
+  t1_us:
+    median: 95.0
+    per_qubit: {}
+  t2_us:
+    median: 85.0
+    per_qubit: {}
+  gate_durations_ns:
+    1q: 25.0
+    rz: 0.0
+    2q: 24.0
+    measure: 1000.0
+    reset: 1200.0
+  gate_errors:
+    1q_median: 0.0006
+    2q_median: 0.0015
+    readout_median: 0.008
+    per_edge_2q: {}
+modality_physics:
+  rydberg_blockade_radius_um: null
+  atom_spacing_um: 4.5
+  interaction_zones: null
+  shuttle_latency_us: null
+  heralded_2q_success_prob: null
+submit:
+  provider: google
+  adapter: google
+  dialect: cirq-json
+  device: google_willow_pink
+  max_shots: 100000
+  max_gates: 50000
+  pricing:
+    per_task_usd: 0.0
+    per_shot_usd: 0.0
+    per_minute_usd: 0.0
+  options: {}

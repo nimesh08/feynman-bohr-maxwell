@@ -1,0 +1,10 @@
+{
+  "provider": "alicebob",
+  "job_id": "alicebob-felis-boson4-golden-001",
+  "status": "COMPLETED",
+  "endianness": "big",
+  "counts": {
+    "00": 512,
+    "11": 512
+  }
+}

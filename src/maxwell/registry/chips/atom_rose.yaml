@@ -1,0 +1,65 @@
+schema_version: 2
+name: atom_rose
+vendor: atom_computing
+family: Rose
+modality: neutral_atom
+status: roadmap
+as_of: '2026-10-18'
+source: https://docs.atom_computing.com
+qubits: 1180
+topology: neutral_atom_1180
+directed_2q: false
+missing_qubits: []
+missing_edges: []
+contiguous_qubits: false
+index_base: 0
+native_gates:
+- prx
+- rz
+- cz
+entangler: cz
+secondary_entanglers: []
+basis: prx
+virtual_z: absorbed
+angle_unit: radians
+angle_range: null
+reset: true
+mid_circuit_measure: true
+feedforward: full
+terminal_measure_only: false
+calibration:
+  t1_us:
+    median: 4000000.0
+    per_qubit: {}
+  t2_us:
+    median: 1500000.0
+    per_qubit: {}
+  gate_durations_ns:
+    1q: 1000.0
+    rz: 0.0
+    2q: 500.0
+    measure: 1000.0
+    reset: 1200.0
+  gate_errors:
+    1q_median: 0.0006
+    2q_median: 0.0045
+    readout_median: 0.012
+    per_edge_2q: {}
+modality_physics:
+  rydberg_blockade_radius_um: 8.0
+  atom_spacing_um: 4.5
+  interaction_zones: null
+  shuttle_latency_us: null
+  heralded_2q_success_prob: null
+submit:
+  provider: azure_quantum
+  adapter: azure
+  dialect: qir-adaptive
+  device: atom_rose
+  max_shots: 100000
+  max_gates: 50000
+  pricing:
+    per_task_usd: 0.0
+    per_shot_usd: 0.0
+    per_minute_usd: 0.0
+  options: {}

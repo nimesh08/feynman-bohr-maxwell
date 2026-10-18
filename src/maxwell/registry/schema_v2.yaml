@@ -1,0 +1,39 @@
+# Reference Schema v2 for Maxwell Hardware Registry
+schema_version: 2
+required_fields:
+  - schema_version
+  - name
+  - vendor
+  - family
+  - modality
+  - status
+  - as_of
+  - source
+  - qubits
+  - topology
+  - directed_2q
+  - missing_qubits
+  - missing_edges
+  - contiguous_qubits
+  - index_base
+  - native_gates
+  - entangler
+  - secondary_entanglers
+  - basis
+  - virtual_z
+  - angle_unit
+  - angle_range
+  - reset
+  - mid_circuit_measure
+  - feedforward
+  - terminal_measure_only
+  - calibration
+  - modality_physics
+  - submit
+enums:
+  status: [live, offline_only, deprecated, roadmap]
+  entangler: [cx, cz, iswap, sqrt_iswap, syc, ecr, zz, rxx, ms, sqrt_swap, ""]
+  basis: [zsx, u1q_rz, prx, phased_xz, gpi, rx_pi2_rz, discrete]
+  virtual_z: [explicit, absorbed, none]
+  angle_unit: [radians, turns, pi_units]
+  feedforward: [none, limited, full]

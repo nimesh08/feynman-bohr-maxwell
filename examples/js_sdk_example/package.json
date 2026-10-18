@@ -1,0 +1,13 @@
+{
+  "name": "fbm-js-sdk-example",
+  "version": "1.0.0",
+  "description": "Zero-dependency Node.js / TypeScript example consuming the FBM JSON IR (.bhr.json, .mxw.json) and HTTP/JSON-RPC daemon (fbm serve)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node consume_fbm.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

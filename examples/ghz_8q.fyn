@@ -1,0 +1,23 @@
+// Benchmark 2: 8-Qubit GHZ State via Log-Depth Binary Tree Entanglement
+// Analytical output distribution: P("00000000") = 0.500, P("11111111") = 0.500
+module ghz_8q {
+    qreg q[8];
+    creg c[8];
+
+    h q[0];
+
+    // Depth-1 split
+    cx q[0], q[4];
+
+    // Depth-2 split
+    cx q[0], q[2];
+    cx q[4], q[6];
+
+    // Depth-3 leaves
+    cx q[0], q[1];
+    cx q[2], q[3];
+    cx q[4], q[5];
+    cx q[6], q[7];
+
+    measure q -> c;
+}

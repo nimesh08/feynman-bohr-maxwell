@@ -1,0 +1,67 @@
+schema_version: 2
+name: rigetti_cepheus_1
+vendor: rigetti
+family: Cepheus
+modality: superconducting_transmon
+status: live
+as_of: '2026-10-18'
+source: https://qcs.rigetti.com
+qubits: 36
+topology: grid_36
+directed_2q: false
+missing_qubits: []
+missing_edges: []
+contiguous_qubits: false
+index_base: 0
+native_gates:
+- rx
+- rz
+- iswap
+- cz
+entangler: iswap
+secondary_entanglers:
+- cz
+basis: rx_pi2_rz
+virtual_z: explicit
+angle_unit: radians
+angle_range: null
+reset: false
+mid_circuit_measure: false
+feedforward: none
+terminal_measure_only: true
+calibration:
+  t1_us:
+    median: 32.0
+    per_qubit: {}
+  t2_us:
+    median: 24.0
+    per_qubit: {}
+  gate_durations_ns:
+    1q: 40.0
+    rz: 0.0
+    2q: 72.0
+    measure: 1000.0
+    reset: 1200.0
+  gate_errors:
+    1q_median: 0.0012
+    2q_median: 0.0065
+    readout_median: 0.022
+    per_edge_2q: {}
+modality_physics:
+  rydberg_blockade_radius_um: null
+  atom_spacing_um: 4.5
+  interaction_zones: null
+  shuttle_latency_us: null
+  heralded_2q_success_prob: null
+submit:
+  provider: aws_braket
+  adapter: braket
+  dialect: qasm3-braket
+  device: arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1
+  max_shots: 100000
+  max_gates: 50000
+  pricing:
+    per_task_usd: 0.3
+    per_shot_usd: 0.0009
+    per_minute_usd: 0.0
+  options: {}

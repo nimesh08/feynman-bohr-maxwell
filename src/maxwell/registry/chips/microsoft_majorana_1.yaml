@@ -1,0 +1,68 @@
+schema_version: 2
+name: microsoft_majorana_1
+vendor: microsoft
+family: Majorana 1 Tetron
+modality: topological
+status: roadmap
+as_of: '2026-10-18'
+source: https://azure.microsoft.com/en-us/solutions/quantum-computing
+qubits: 8
+topology: tetron_8
+directed_2q: false
+missing_qubits: []
+missing_edges: []
+contiguous_qubits: false
+index_base: 0
+native_gates:
+- h
+- s
+- sdg
+- x
+- z
+- cx
+entangler: cx
+secondary_entanglers: []
+basis: discrete
+virtual_z: none
+angle_unit: radians
+angle_range: null
+reset: true
+mid_circuit_measure: true
+feedforward: full
+terminal_measure_only: false
+calibration:
+  t1_us:
+    median: 100000.0
+    per_qubit: {}
+  t2_us:
+    median: 100000.0
+    per_qubit: {}
+  gate_durations_ns:
+    1q: 100.0
+    rz: 0.0
+    2q: 200.0
+    measure: 1000.0
+    reset: 1200.0
+  gate_errors:
+    1q_median: 1.0e-06
+    2q_median: 1.0e-05
+    readout_median: 0.0001
+    per_edge_2q: {}
+modality_physics:
+  rydberg_blockade_radius_um: null
+  atom_spacing_um: 4.5
+  interaction_zones: null
+  shuttle_latency_us: null
+  heralded_2q_success_prob: null
+submit:
+  provider: azure_quantum
+  adapter: azure
+  dialect: qir-adaptive
+  device: microsoft.qpu.majorana-1
+  max_shots: 100000
+  max_gates: 50000
+  pricing:
+    per_task_usd: 0.0
+    per_shot_usd: 0.0
+    per_minute_usd: 0.0
+  options: {}

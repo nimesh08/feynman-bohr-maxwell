@@ -1,0 +1,82 @@
+// Feynman (.fyn) Quantum Programming Language Grammar (Lark EBNF)
+
+start: module_decl
+
+module_decl: "module" IDENT "{" stmt* "}"
+
+?stmt: qreg_decl
+     | creg_decl
+     | ket_decl
+     | operator_decl
+     | gate_decl
+     | compute_stmt
+     | for_stmt
+     | if_stmt
+     | ising_stmt
+     | rydberg_stmt
+     | modified_stmt
+     | measure_stmt
+     | reset_stmt
+     | barrier_stmt
+     | prepare_stmt
+     | gate_call
+
+qreg_decl: ("qreg" IDENT "[" INT "]" | "qubit" "[" INT "]" IDENT) ";"
+creg_decl: ("creg" IDENT "[" INT "]" | "bit" "[" INT "]" IDENT) ";"
+
+ket_decl: "ket" IDENT ("[" INT "]")? "=" "[" expr_list "]" ";"
+operator_decl: "operator" IDENT ("[" INT "]")? "=" "[" row_list "]" ";"
+row_list: "[" expr_list "]" ("," "[" expr_list "]")*
+
+gate_decl: ("gate" | "def") IDENT ("(" ident_list ")")? ident_list "{" stmt* "}"
+
+compute_stmt: "compute" "{" stmt* "}" ("action" | "apply") "{" stmt* "}"
+
+for_stmt: "for" IDENT "in" expr ".." expr "{" stmt* "}"
+if_stmt: "if" "(" carg ("==" INT)? ")" ("{" stmt* "}" | stmt)
+
+ising_stmt: "ising_minimize" "(" kwarg_list ")" ("{" stmt* "}" | qarg_list ";")
+rydberg_stmt: "rydberg_evolve" "(" kwarg_list ")" qarg_list ";"
+
+modified_stmt: modifier+ (gate_call | "{" stmt* "}")
+modifier: "inverse"
+        | "ctrl" ("(" INT ")")?
+        | "pow" "(" expr ")"
+
+measure_stmt: "measure" qarg_list "->" carg_list ";"
+reset_stmt: "reset" qarg_list ";"
+barrier_stmt: "barrier" qarg_list? ";"
+prepare_stmt: "prepare" qarg_list "=" IDENT ";"
+
+gate_call: IDENT ("(" expr_list ")")? qarg_list ";"
+
+qarg_list: qarg ("," qarg)*
+qarg: IDENT ("[" expr (".." expr)? "]")?
+
+carg_list: carg ("," carg)*
+carg: IDENT ("[" expr "]")?
+
+ident_list: IDENT ("," IDENT)*
+expr_list: expr ("," expr)*
+kwarg_list: kwarg ("," kwarg)*
+kwarg: IDENT "=" expr
+
+?expr: sum_expr
+?sum_expr: prod_expr (("+" | "-") prod_expr)*
+?prod_expr: unary_expr (("*" | "/") unary_expr)*
+?unary_expr: ("+" | "-") unary_expr | power_expr
+?power_expr: atom ("^" unary_expr)?
+?atom: NUMBER -> number
+     | IMAG_NUMBER -> imag_number
+     | IDENT "(" expr_list ")" -> func_call
+     | IDENT -> var
+     | "(" expr ")"
+
+IDENT: /[A-Za-z_][A-Za-z0-9_]*/
+INT: /[0-9]+/
+NUMBER: /[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?/
+IMAG_NUMBER: /[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?i/
+
+COMMENT: "//" /[^\n]*/ | "/*" /(.|\n)*?/ "*/"
+%ignore COMMENT
+%ignore /\s+/

@@ -1,0 +1,203 @@
+"""OpenQASM 2.0, 3.0, IBM SamplerV2, AWS Braket Verbatim, and Quantinuum HQS emitters."""
+
+from __future__ import annotations
+
+import math
+
+from maxwell.ir import MaxwellInst, MaxwellProgram
+from maxwell.registry.loader import ChipRecord, load_chip
+
+
+def _fmt_num(val: float) -> str:
+    return f"{val:.10g}"
+
+
+def _phys_to_reg_index(p: int, program: MaxwellProgram) -> int:
+    if p in program.initial_layout:
+        return program.initial_layout.index(p)
+    return p % max(1, program.num_qubits)
+
+
+def emit_qasm3(program: MaxwellProgram, chip: ChipRecord | None = None) -> str:
+    """Emit portable OpenQASM 3.0 (`stdgates.inc`)."""
+    lines = [
+        "OPENQASM 3.0;",
+        'include "stdgates.inc";',
+        f"qubit[{max(1, program.num_qubits)}] q;",
+        f"bit[{max(1, program.num_clbits)}] c;",
+    ]
+    for inst in program.instructions:
+        g = inst.gate.lower()
+        q_args = [f"q[{_phys_to_reg_index(p, program)}]" for p in inst.qubits]
+        prefix = (
+            f"if (c[{inst.condition_bit}] == {inst.condition_val}) "
+            if inst.condition_bit is not None
+            else ""
+        )
+        if g == "measure":
+            b = inst.clbits[0] if inst.clbits else 0
+            lines.append(f"c[{b}] = measure {q_args[0]};")
+        elif g == "reset":
+            lines.append(f"{prefix}reset {q_args[0]};")
+        elif g == "barrier":
+            lines.append(f"barrier {', '.join(q_args)};")
+        elif g in ("prx", "r", "u1q"):
+            theta, phi = inst.params[0], inst.params[1]
+            lines.append(
+                f"{prefix}u3({_fmt_num(theta)}, {_fmt_num(phi - math.pi / 2.0)}, "
+                f"{_fmt_num(math.pi / 2.0 - phi)}) {q_args[0]};"
+            )
+        elif g == "phased_xz":
+            x_rad, z_rad, axis_phi = inst.params[0], inst.params[1], inst.params[2]
+            lines.append(
+                f"{prefix}u3({_fmt_num(x_rad)}, {_fmt_num(z_rad + axis_phi - math.pi / 2.0)}, "
+                f"{_fmt_num(math.pi / 2.0 - axis_phi)}) {q_args[0]};"
+            )
+        elif g == "gpi":
+            phi = inst.params[0]
+            lines.append(
+                f"{prefix}u3({_fmt_num(math.pi)}, {_fmt_num(phi)}, {_fmt_num(-phi)}) {q_args[0]};"
+            )
+        elif g == "gpi2":
+            phi = inst.params[0]
+            lines.append(
+                f"{prefix}u3({_fmt_num(math.pi / 2.0)}, {_fmt_num(phi - math.pi / 2.0)}, "
+                f"{_fmt_num(math.pi / 2.0 - phi)}) {q_args[0]};"
+            )
+        elif g == "zz":
+            theta = inst.params[0] if inst.params else math.pi / 2.0
+            lines.append(f"{prefix}rzz({_fmt_num(theta)}) {', '.join(q_args)};")
+        else:
+            p_str = f"({', '.join(_fmt_num(p) for p in inst.params)})" if inst.params else ""
+            lines.append(f"{prefix}{g}{p_str} {', '.join(q_args)};")
+    return "\n".join(lines) + "\n"
+
+
+def emit_qasm2(program: MaxwellProgram, chip: ChipRecord | None = None) -> str:
+    """Emit portable OpenQASM 2.0 (`qelib1.inc`)."""
+    lines = [
+        "OPENQASM 2.0;",
+        'include "qelib1.inc";',
+        f"qreg q[{max(1, program.num_qubits)}];",
+        f"creg c[{max(1, program.num_clbits)}];",
+    ]
+    for inst in program.instructions:
+        g = inst.gate.lower()
+        q_args = [f"q[{_phys_to_reg_index(p, program)}]" for p in inst.qubits]
+        prefix = (
+            f"if (c=={1 << inst.condition_bit if inst.condition_val else 0}) "
+            if inst.condition_bit is not None
+            else ""
+        )
+        if g == "measure":
+            b = inst.clbits[0] if inst.clbits else 0
+            lines.append(f"measure {q_args[0]} -> c[{b}];")
+        elif g == "reset":
+            lines.append(f"{prefix}reset {q_args[0]};")
+        elif g == "barrier":
+            lines.append(f"barrier {', '.join(q_args)};")
+        elif g in ("prx", "r", "u1q"):
+            theta, phi = inst.params[0], inst.params[1]
+            lines.append(
+                f"{prefix}u3({_fmt_num(theta)}, {_fmt_num(phi - math.pi / 2.0)}, "
+                f"{_fmt_num(math.pi / 2.0 - phi)}) {q_args[0]};"
+            )
+        else:
+            p_str = f"({', '.join(_fmt_num(p) for p in inst.params)})" if inst.params else ""
+            lines.append(f"{prefix}{g}{p_str} {', '.join(q_args)};")
+    return "\n".join(lines) + "\n"
+
+
+def emit_qasm3_ibm(program: MaxwellProgram, chip: ChipRecord | None = None) -> str:
+    """Emit IBM Quantum SamplerV2 physical OpenQASM 3.0 (no stdgates.inc, $p wires)."""
+    lines = [
+        "OPENQASM 3.0;",
+        f"bit[{max(1, program.num_clbits)}] c;",
+    ]
+    for inst in program.instructions:
+        g = inst.gate.lower()
+        q_args = [f"${p}" for p in inst.qubits]
+        if g == "measure":
+            b = inst.clbits[0] if inst.clbits else 0
+            lines.append(f"c[{b}] = measure {q_args[0]};")
+        elif g == "reset":
+            lines.append(f"reset {q_args[0]};")
+        elif g == "barrier":
+            lines.append(f"barrier {', '.join(q_args)};")
+        else:
+            p_str = f"({', '.join(_fmt_num(p) for p in inst.params)})" if inst.params else ""
+            stmt = f"{g}{p_str} {', '.join(q_args)};"
+            if inst.condition_bit is not None:
+                lines.append(f"if (c[{inst.condition_bit}] == {inst.condition_val}) {{ {stmt} }}")
+            else:
+                lines.append(stmt)
+    return "\n".join(lines) + "\n"
+
+
+def emit_qasm3_braket(program: MaxwellProgram, chip: ChipRecord | None = None) -> str:
+    """Emit AWS Braket `#pragma braket verbatim` OpenQASM 3.0 (`$1..$N` on IQM, `$0..$K-1` on IonQ)."""
+    if chip is None:
+        chip = load_chip(program.chip)
+    base = chip.index_base
+
+    box_lines: list[str] = []
+    meas_lines: list[str] = []
+
+    for inst in program.instructions:
+        g = inst.gate.lower()
+        q_args = [f"${p + base}" for p in inst.qubits]
+        if g == "measure":
+            b = inst.clbits[0] if inst.clbits else 0
+            meas_lines.append(f"c[{b}] = measure {q_args[0]};")
+        elif g == "barrier":
+            continue
+        elif g == "reset":
+            box_lines.append(f"  reset {q_args[0]};")
+        else:
+            p_str = f"({', '.join(_fmt_num(p) for p in inst.params)})" if inst.params else ""
+            box_lines.append(f"  {g}{p_str} {', '.join(q_args)};")
+
+    lines = [
+        "OPENQASM 3.0;",
+        f"bit[{max(1, program.num_clbits)}] c;",
+        "#pragma braket verbatim",
+        "box {",
+        *box_lines,
+        "}",
+        *meas_lines,
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def emit_qasm2_hqs(program: MaxwellProgram, chip: ChipRecord | None = None) -> str:
+    """Emit Quantinuum HQS OpenQASM 2.0 (`hqslib1.inc`, `U1q`, `rz`, `ZZ`, `rzz`)."""
+    lines = [
+        "OPENQASM 2.0;",
+        'include "hqslib1.inc";',
+        f"qreg q[{max(1, program.num_qubits)}];",
+        f"creg c[{max(1, program.num_clbits)}];",
+    ]
+    for inst in program.instructions:
+        g = inst.gate.lower()
+        q_args = [f"q[{_phys_to_reg_index(p, program)}]" for p in inst.qubits]
+        prefix = (
+            f"if (c=={1 << inst.condition_bit if inst.condition_val else 0}) "
+            if inst.condition_bit is not None
+            else ""
+        )
+        if g == "measure":
+            b = inst.clbits[0] if inst.clbits else 0
+            lines.append(f"measure {q_args[0]} -> c[{b}];")
+        elif g == "reset":
+            lines.append(f"{prefix}reset {q_args[0]};")
+        elif g == "barrier":
+            lines.append(f"barrier {', '.join(q_args)};")
+        elif g == "u1q":
+            theta, phi = inst.params[0], inst.params[1]
+            lines.append(f"{prefix}U1q({_fmt_num(theta)}, {_fmt_num(phi)}) {q_args[0]};")
+        elif g == "zz":
+            lines.append(f"{prefix}ZZ {q_args[0]}, {q_args[1]};")
+        else:
+            p_str = f"({', '.join(_fmt_num(p) for p in inst.params)})" if inst.params else ""
+            lines.append(f"{prefix}{g}{p_str} {', '.join(q_args)};")
+    return "\n".join(lines) + "\n"

@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://feynman-bohr-maxwell.org/schemas/chip_registry_v2.schema.json",
+  "title": "Maxwell Hardware Registry Schema v2",
+  "description": "Hardware parameter schema v2 for QPU chip profiles across all 8 quantum computing modalities.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "name",
+    "vendor",
+    "family",
+    "modality",
+    "status",
+    "as_of",
+    "source",
+    "qubits",
+    "topology",
+    "directed_2q",
+    "missing_qubits",
+    "missing_edges",
+    "contiguous_qubits",
+    "index_base",
+    "native_gates",
+    "entangler",
+    "secondary_entanglers",
+    "basis",
+    "virtual_z",
+    "angle_unit",
+    "reset",
+    "mid_circuit_measure",
+    "feedforward",
+    "terminal_measure_only",
+    "calibration",
+    "modality_physics",
+    "submit"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": { "type": "integer", "const": 2 },
+    "name": { "type": "string", "minLength": 1 },
+    "vendor": { "type": "string", "minLength": 1 },
+    "family": { "type": "string", "minLength": 1 },
+    "modality": {
+      "type": "string",
+      "enum": [
+        "superconducting",
+        "superconducting_transmon",
+        "superconducting_coaxmon",
+        "superconducting_cat",
+        "cat_qubit",
+        "trapped_ion",
+        "neutral_atom",
+        "photonic",
+        "silicon_spin",
+        "diamond_nv",
+        "topological",
+        "topological_majorana",
+        "quantum_annealing"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["live", "offline_only", "deprecated", "roadmap"]
+    },
+    "as_of": { "type": "string" },
+    "source": { "type": "string" },
+    "qubits": { "type": "integer", "minimum": 1 },
+    "topology": { "type": "string", "minLength": 1 },
+    "topology_verified": { "type": "boolean" },
+    "directed_2q": { "type": "boolean" },
+    "missing_qubits": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0 }
+    },
+    "missing_edges": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": { "type": "integer", "minimum": 0 },
+        "minItems": 2,
+        "maxItems": 2
+      }
+    },
+    "contiguous_qubits": { "type": "boolean" },
+    "index_base": { "type": "integer", "enum": [0, 1] },
+    "native_gates": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "entangler": {
+      "type": "string",
+      "enum": ["cx", "cz", "iswap", "sqrt_iswap", "syc", "ecr", "zz", "rxx", "ms", "sqrt_swap", ""]
+    },
+    "secondary_entanglers": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "basis": {
+      "type": "string",
+      "enum": ["zsx", "u1q_rz", "prx", "phased_xz", "gpi", "rx_pi2_rz", "discrete"]
+    },
+    "virtual_z": {
+      "type": "string",
+      "enum": ["explicit", "absorbed", "none"]
+    },
+    "angle_unit": {
+      "type": "string",
+      "enum": ["radians", "turns", "pi_units"]
+    },
+    "angle_range": {
+      "type": ["array", "null"],
+      "items": { "type": "number" },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "reset": { "type": "boolean" },
+    "mid_circuit_measure": { "type": "boolean" },
+    "feedforward": {
+      "type": "string",
+      "enum": ["none", "limited", "full"]
+    },
+    "terminal_measure_only": { "type": "boolean" },
+    "calibration": {
+      "type": "object",
+      "required": ["t1_us", "t2_us", "gate_durations_ns", "gate_errors"],
+      "properties": {
+        "t1_us": { "type": "object" },
+        "t2_us": { "type": "object" },
+        "gate_durations_ns": { "type": "object" },
+        "gate_errors": { "type": "object" }
+      }
+    },
+    "modality_physics": {
+      "type": "object",
+      "properties": {
+        "rydberg_blockade_radius_um": { "type": ["number", "null"] },
+        "interaction_zones": { "type": ["integer", "null"] },
+        "shuttle_latency_us": { "type": ["number", "null"] },
+        "heralded_2q_success_prob": { "type": ["number", "null"] }
+      }
+    },
+    "submit": {
+      "type": "object",
+      "required": ["provider", "adapter", "dialect", "device", "max_shots", "max_gates", "pricing"],
+      "properties": {
+        "provider": { "type": "string" },
+        "adapter": { "type": "string" },
+        "dialect": { "type": "string" },
+        "device": { "type": "string" },
+        "max_shots": { "type": "integer", "minimum": 1 },
+        "max_gates": { "type": "integer", "minimum": 1 },
+        "pricing": {
+          "type": "object",
+          "required": ["per_task_usd", "per_shot_usd", "per_minute_usd"],
+          "properties": {
+            "per_task_usd": { "type": "number", "minimum": 0 },
+            "per_shot_usd": { "type": "number", "minimum": 0 },
+            "per_minute_usd": { "type": "number", "minimum": 0 }
+          }
+        },
+        "options": { "type": "object" }
+      }
+    }
+  }
+}

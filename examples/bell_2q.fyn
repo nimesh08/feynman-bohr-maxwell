@@ -1,0 +1,11 @@
+// Benchmark 1: 2-Qubit Bell State (|Phi^+> = (|00> + |11>) / sqrt(2))
+// Analytical output distribution: P("00") = 0.500, P("11") = 0.500
+module bell_2q {
+    qreg q[2];
+    creg c[2];
+
+    h q[0];
+    cx q[0], q[1];
+
+    measure q -> c;
+}

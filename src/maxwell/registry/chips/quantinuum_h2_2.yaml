@@ -1,0 +1,67 @@
+schema_version: 2
+name: quantinuum_h2_2
+vendor: quantinuum
+family: System Model H2
+modality: trapped_ion
+status: live
+as_of: '2026-10-18'
+source: https://www.quantinuum.com/hardware
+qubits: 56
+topology: all_to_all
+directed_2q: false
+missing_qubits: []
+missing_edges: []
+contiguous_qubits: false
+index_base: 0
+native_gates:
+- u1q
+- rz
+- zz
+- rzz
+entangler: zz
+secondary_entanglers:
+- rzz
+basis: u1q_rz
+virtual_z: explicit
+angle_unit: radians
+angle_range: null
+reset: true
+mid_circuit_measure: true
+feedforward: full
+terminal_measure_only: false
+calibration:
+  t1_us:
+    median: 60000000.0
+    per_qubit: {}
+  t2_us:
+    median: 4000000.0
+    per_qubit: {}
+  gate_durations_ns:
+    1q: 25000.0
+    rz: 0.0
+    2q: 250000.0
+    measure: 150000.0
+    reset: 1200.0
+  gate_errors:
+    1q_median: 2.5e-05
+    2q_median: 0.0011
+    readout_median: 0.0012
+    per_edge_2q: {}
+modality_physics:
+  rydberg_blockade_radius_um: null
+  atom_spacing_um: 4.5
+  interaction_zones: 4
+  shuttle_latency_us: 120.0
+  heralded_2q_success_prob: null
+submit:
+  provider: azure_quantum
+  adapter: azure
+  dialect: qir-adaptive
+  device: quantinuum.qpu.h2-2
+  max_shots: 100000
+  max_gates: 50000
+  pricing:
+    per_task_usd: 0.0
+    per_shot_usd: 0.0
+    per_minute_usd: 0.0
+  options: {}

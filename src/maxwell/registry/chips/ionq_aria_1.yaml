@@ -1,0 +1,65 @@
+schema_version: 2
+name: ionq_aria_1
+vendor: ionq
+family: Aria
+modality: trapped_ion
+status: live
+as_of: '2026-10-18'
+source: https://ionq.com/quantum-systems
+qubits: 25
+topology: all_to_all
+directed_2q: false
+missing_qubits: []
+missing_edges: []
+contiguous_qubits: true
+index_base: 0
+native_gates:
+- gpi
+- gpi2
+- zz
+entangler: zz
+secondary_entanglers: []
+basis: gpi
+virtual_z: absorbed
+angle_unit: radians
+angle_range: null
+reset: false
+mid_circuit_measure: false
+feedforward: none
+terminal_measure_only: true
+calibration:
+  t1_us:
+    median: 10000000.0
+    per_qubit: {}
+  t2_us:
+    median: 1000000.0
+    per_qubit: {}
+  gate_durations_ns:
+    1q: 135000.0
+    rz: 0.0
+    2q: 600000.0
+    measure: 300000.0
+    reset: 1200.0
+  gate_errors:
+    1q_median: 0.00015
+    2q_median: 0.0025
+    readout_median: 0.004
+    per_edge_2q: {}
+modality_physics:
+  rydberg_blockade_radius_um: null
+  atom_spacing_um: 4.5
+  interaction_zones: null
+  shuttle_latency_us: null
+  heralded_2q_success_prob: null
+submit:
+  provider: aws_braket
+  adapter: braket
+  dialect: qasm3-braket
+  device: arn:aws:braket:us-east-1::device/qpu/ionq/Aria-1
+  max_shots: 100000
+  max_gates: 50000
+  pricing:
+    per_task_usd: 0.3
+    per_shot_usd: 0.03
+    per_minute_usd: 0.0
+  options: {}

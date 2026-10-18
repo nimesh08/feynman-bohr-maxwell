@@ -1,0 +1,62 @@
+// Benchmark 6: 6-Qubit Teleported Grover Search with Bennett Ancilla Uncomputation
+// Combines:
+//  1. EPR Bell pair creation + mid-circuit Bell measurement on q[0], q[1]
+//  2. Classical feedforward (if c[1]/c[0]) onto q[2] (or Deferred Measurement on W7: none)
+//  3. Active qubit reset on q[0], q[1]
+//  4. 2-iteration 3-qubit Grover search on (q[2], q[3], q[4]) for |101> using ancilla q[5]
+//     with automatic Bennett compute/action uncomputation so P(c[5] == 0) = 1.0000
+//     and marginalized P(c[2]c[3]c[4] == "101") = 121/128 = 0.9453125.
+module complex_teleported_grover_6q {
+    qreg q[6];
+    creg c[6];
+
+    // Step 1: Prepare |+> on q[0] and teleport it to q[2] via EPR pair (q[1], q[2])
+    h q[0];
+    h q[1];
+    cx q[1], q[2];
+
+    // Bell measurement on (q[0], q[1])
+    cx q[0], q[1];
+    h q[0];
+    measure q[0] -> c[0];
+    measure q[1] -> c[1];
+
+    // Mid-circuit classical feedforward Pauli corrections onto q[2]
+    if (c[1] == 1) {
+        x q[2];
+    }
+    if (c[0] == 1) {
+        z q[2];
+    }
+    reset q[0];
+    reset q[1];
+
+    // Place remaining Grover search wires q[3], q[4] into |+> (q[2] is already teleported |+>)
+    h q[3];
+    h q[4];
+
+    // Step 2: 2-iteration Grover search on (q[2], q[3], q[4]) for |101> using ancilla q[5]
+    for iter in 0..2 {
+        // Oracle for |101> on (q[2], q[3], q[4]) with ancilla q[5] uncomputed via Bennett compute/action
+        compute {
+            x q[3];
+            ccx q[2], q[3], q[5];
+        } action {
+            cz q[5], q[4];
+        }
+
+        // Diffusion operator on (q[2], q[3], q[4]) with ancilla q[5] uncomputed
+        compute {
+            h q[2..5];
+            x q[2..5];
+            ccx q[2], q[3], q[5];
+        } action {
+            cz q[5], q[4];
+        }
+    }
+
+    measure q[2] -> c[2];
+    measure q[3] -> c[3];
+    measure q[4] -> c[4];
+    measure q[5] -> c[5];
+}

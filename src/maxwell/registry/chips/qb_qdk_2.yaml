@@ -1,0 +1,65 @@
+schema_version: 2
+name: qb_qdk_2
+vendor: quantum_brilliance
+family: QDK 2.0
+modality: diamond_nv
+status: live
+as_of: '2026-10-18'
+source: https://quantumbrilliance.com
+qubits: 4
+topology: star_4
+directed_2q: false
+missing_qubits: []
+missing_edges: []
+contiguous_qubits: false
+index_base: 0
+native_gates:
+- rx
+- rz
+- cz
+entangler: cz
+secondary_entanglers: []
+basis: prx
+virtual_z: absorbed
+angle_unit: radians
+angle_range: null
+reset: true
+mid_circuit_measure: false
+feedforward: none
+terminal_measure_only: true
+calibration:
+  t1_us:
+    median: 10000.0
+    per_qubit: {}
+  t2_us:
+    median: 1500.0
+    per_qubit: {}
+  gate_durations_ns:
+    1q: 80.0
+    rz: 0.0
+    2q: 400.0
+    measure: 1000.0
+    reset: 1200.0
+  gate_errors:
+    1q_median: 0.0005
+    2q_median: 0.006
+    readout_median: 0.025
+    per_edge_2q: {}
+modality_physics:
+  rydberg_blockade_radius_um: null
+  atom_spacing_um: 4.5
+  interaction_zones: null
+  shuttle_latency_us: null
+  heralded_2q_success_prob: null
+submit:
+  provider: quantum_brilliance
+  adapter: local
+  dialect: qasm3
+  device: qb_qdk_2
+  max_shots: 100000
+  max_gates: 50000
+  pricing:
+    per_task_usd: 0.0
+    per_shot_usd: 0.0
+    per_minute_usd: 0.0
+  options: {}

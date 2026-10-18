@@ -1,0 +1,34 @@
+// Benchmark 5a: 4-Qubit Quantum Fourier Transform Roundtrip (QFT_4 followed by inverse QFT_4)
+// Applied to basis state |0101>; exact analytical distribution: P("0101") = 1.0000
+module qft_4q_roundtrip {
+    qreg q[4];
+    creg c[4];
+
+    gate qft4 a, b, d, e {
+        h a;
+        cp(pi / 2) b, a;
+        cp(pi / 4) d, a;
+        cp(pi / 8) e, a;
+
+        h b;
+        cp(pi / 2) d, b;
+        cp(pi / 4) e, b;
+
+        h d;
+        cp(pi / 2) e, d;
+
+        h e;
+        swap a, e;
+        swap b, d;
+    }
+
+    // Prepare |0101>
+    x q[1];
+    x q[3];
+
+    // Apply QFT_4 and its exact syntactic inverse
+    qft4 q[0], q[1], q[2], q[3];
+    inverse qft4 q[0], q[1], q[2], q[3];
+
+    measure q -> c;
+}

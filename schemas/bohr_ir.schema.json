@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://feynman-bohr-maxwell.org/schemas/bohr_ir.schema.json",
+  "title": "Bohr Linear Quantum SSA IR Schema",
+  "description": "Language-agnostic wire format for Bohr (.bhr.json) Linear Quantum SSA Intermediate Representation.",
+  "type": "object",
+  "required": ["schema", "module", "num_qubits", "num_bits", "operations"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "fbm.bohr.ir/v1"
+    },
+    "module": {
+      "type": "string",
+      "minLength": 1
+    },
+    "num_qubits": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "num_bits": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["op", "qubits", "in_tokens", "out_tokens"],
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "type": "string",
+            "minLength": 1
+          },
+          "qubits": {
+            "type": "array",
+            "items": { "type": "integer", "minimum": 0 }
+          },
+          "bits": {
+            "type": "array",
+            "items": { "type": "integer", "minimum": 0 }
+          },
+          "params": {
+            "type": "array",
+            "items": { "type": "number" }
+          },
+          "in_tokens": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^%q[0-9]+_[0-9]+$" }
+          },
+          "out_tokens": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^%q[0-9]+_[0-9]+$" }
+          },
+          "condition": {
+            "type": ["object", "null"],
+            "properties": {
+              "bit": { "type": "integer", "minimum": 0 },
+              "value": { "type": "integer", "enum": [0, 1] }
+            },
+            "required": ["bit", "value"],
+            "additionalProperties": false
+          },
+          "matrix": {
+            "type": ["array", "null"],
+            "description": "Optional flattened [real, imag] pairs for custom unitary or SU(4) KAK blocks."
+          },
+          "payload": {
+            "type": ["object", "null"],
+            "description": "Optional domain payload for analog Rydberg or Ising operations."
+          }
+        }
+      }
+    }
+  }
+}

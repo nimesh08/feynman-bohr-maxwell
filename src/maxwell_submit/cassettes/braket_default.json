@@ -1,0 +1,10 @@
+{
+  "provider": "braket",
+  "job_id": "arn:aws:braket:us-east-1:000000000000:quantum-task/golden-001",
+  "status": "COMPLETED",
+  "endianness": "big",
+  "counts": {
+    "00": 512,
+    "11": 512
+  }
+}

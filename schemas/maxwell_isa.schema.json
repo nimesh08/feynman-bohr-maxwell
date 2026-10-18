@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://feynman-bohr-maxwell.org/schemas/maxwell_isa.schema.json",
+  "title": "Maxwell Physical Quantum ISA Schema",
+  "description": "Language-agnostic wire format for Maxwell (.mxw.json) physical QPU instructions.",
+  "type": "object",
+  "required": ["schema", "target_chip", "num_qubits", "num_bits", "layout", "final_layout", "instructions"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "fbm.maxwell.isa/v1"
+    },
+    "target_chip": {
+      "type": "string",
+      "minLength": 1
+    },
+    "module": {
+      "type": "string"
+    },
+    "num_qubits": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "num_bits": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "layout": {
+      "type": "object",
+      "description": "Initial mapping from logical qubit index (as string) to physical qubit index.",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "final_layout": {
+      "type": "object",
+      "description": "Final mapping from logical qubit index (as string) to physical qubit index after routing.",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "relabel": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "virtual_z_frames": {
+      "type": "object",
+      "additionalProperties": { "type": "number" }
+    },
+    "routed_swaps": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "instructions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["op", "qubits"],
+        "additionalProperties": false,
+        "properties": {
+          "op": { "type": "string", "minLength": 1 },
+          "qubits": {
+            "type": "array",
+            "items": { "type": "integer", "minimum": 0 }
+          },
+          "bits": {
+            "type": "array",
+            "items": { "type": "integer", "minimum": 0 }
+          },
+          "params": {
+            "type": "array",
+            "items": { "type": "number" }
+          },
+          "condition": {
+            "type": ["object", "null"],
+            "properties": {
+              "bit": { "type": "integer", "minimum": 0 },
+              "value": { "type": "integer", "enum": [0, 1] }
+            },
+            "required": ["bit", "value"],
+            "additionalProperties": false
+          },
+          "layer": {
+            "type": ["integer", "null"],
+            "minimum": 0
+          },
+          "payload": {
+            "type": ["object", "null"]
+          }
+        }
+      }
+    }
+  }
+}

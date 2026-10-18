@@ -1,0 +1,64 @@
+schema_version: 2
+name: dwave_advantage_system4_1
+vendor: dwave
+family: Advantage Pegasus
+modality: quantum_annealing
+status: live
+as_of: '2026-10-18'
+source: https://www.dwavesys.com/solutions-and-products/systems/
+qubits: 5000
+topology: pegasus_5000
+directed_2q: false
+missing_qubits: []
+missing_edges: []
+contiguous_qubits: false
+index_base: 0
+native_gates:
+- rz
+- rzz
+entangler: ''
+secondary_entanglers: []
+basis: zsx
+virtual_z: none
+angle_unit: radians
+angle_range: null
+reset: false
+mid_circuit_measure: false
+feedforward: none
+terminal_measure_only: true
+calibration:
+  t1_us:
+    median: 180.0
+    per_qubit: {}
+  t2_us:
+    median: 140.0
+    per_qubit: {}
+  gate_durations_ns:
+    1q: 32.0
+    rz: 0.0
+    2q: 68.0
+    measure: 1000.0
+    reset: 1200.0
+  gate_errors:
+    1q_median: 0.00022
+    2q_median: 0.0016
+    readout_median: 0.011
+    per_edge_2q: {}
+modality_physics:
+  rydberg_blockade_radius_um: null
+  atom_spacing_um: 4.5
+  interaction_zones: null
+  shuttle_latency_us: null
+  heralded_2q_success_prob: null
+submit:
+  provider: dwave_leap
+  adapter: local
+  dialect: bqm-json
+  device: dwave_advantage_system4_1
+  max_shots: 100000
+  max_gates: 50000
+  pricing:
+    per_task_usd: 0.0
+    per_shot_usd: 0.0
+    per_minute_usd: 0.0
+  options: {}

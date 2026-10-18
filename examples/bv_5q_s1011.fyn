@@ -1,0 +1,21 @@
+// Benchmark 4: 5-Qubit Bernstein-Vazirani for Secret String s = "1011"
+// Tests star-graph routing, phase kickback, and Hadamard sandwich cancellation on q[1].
+// Exact analytical output distribution on data register: P("1011") = 1.0000
+module bv_5q_s1011 {
+    qreg q[5];
+    creg c[4];
+
+    // Prepare phase-kickback ancilla q[4] in |-> and uncompute via compute/action
+    compute {
+        x q[4];
+        h q[4];
+        h q[0..4];
+    } action {
+        // Inner-product oracle f(x) = s . x mod 2 for s = "1011"
+        cx q[0], q[4];
+        cx q[2], q[4];
+        cx q[3], q[4];
+    }
+
+    measure q[0..4] -> c;
+}

@@ -1,0 +1,68 @@
+schema_version: 2
+name: alicebob_graphene
+vendor: alicebob
+family: Graphene Cat
+modality: cat_qubit
+status: roadmap
+as_of: '2026-10-18'
+source: https://alice-bob.com/roadmap
+qubits: 100
+topology: heavy_hex_100
+directed_2q: false
+missing_qubits: []
+missing_edges: []
+contiguous_qubits: false
+index_base: 0
+native_gates:
+- rx
+- rz
+- h
+- x
+- z
+- cx
+entangler: cx
+secondary_entanglers: []
+basis: zsx
+virtual_z: explicit
+angle_unit: radians
+angle_range: null
+reset: true
+mid_circuit_measure: true
+feedforward: limited
+terminal_measure_only: false
+calibration:
+  t1_us:
+    median: 10000.0
+    per_qubit: {}
+  t2_us:
+    median: 45.0
+    per_qubit: {}
+  gate_durations_ns:
+    1q: 100.0
+    rz: 0.0
+    2q: 250.0
+    measure: 1000.0
+    reset: 1200.0
+  gate_errors:
+    1q_median: 0.0008
+    2q_median: 0.0035
+    readout_median: 0.01
+    per_edge_2q: {}
+modality_physics:
+  rydberg_blockade_radius_um: null
+  atom_spacing_um: 4.5
+  interaction_zones: null
+  shuttle_latency_us: null
+  heralded_2q_success_prob: null
+submit:
+  provider: alicebob
+  adapter: alicebob
+  dialect: qasm2
+  device: alicebob_graphene
+  max_shots: 100000
+  max_gates: 50000
+  pricing:
+    per_task_usd: 0.0
+    per_shot_usd: 0.0
+    per_minute_usd: 0.0
+  options: {}

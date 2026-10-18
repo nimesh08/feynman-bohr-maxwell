@@ -1,0 +1,65 @@
+schema_version: 2
+name: aqt_pine
+vendor: aqt
+family: Pine
+modality: trapped_ion
+status: live
+as_of: '2026-10-18'
+source: https://www.aqt.eu/products/ibex-q1/
+qubits: 24
+topology: all_to_all
+directed_2q: false
+missing_qubits: []
+missing_edges: []
+contiguous_qubits: false
+index_base: 0
+native_gates:
+- r
+- rz
+- rxx
+entangler: rxx
+secondary_entanglers: []
+basis: prx
+virtual_z: explicit
+angle_unit: pi_units
+angle_range: null
+reset: false
+mid_circuit_measure: false
+feedforward: none
+terminal_measure_only: true
+calibration:
+  t1_us:
+    median: 15000000.0
+    per_qubit: {}
+  t2_us:
+    median: 800000.0
+    per_qubit: {}
+  gate_durations_ns:
+    1q: 15000.0
+    rz: 0.0
+    2q: 200000.0
+    measure: 1000.0
+    reset: 1200.0
+  gate_errors:
+    1q_median: 0.0003
+    2q_median: 0.0032
+    readout_median: 0.0045
+    per_edge_2q: {}
+modality_physics:
+  rydberg_blockade_radius_um: null
+  atom_spacing_um: 4.5
+  interaction_zones: null
+  shuttle_latency_us: null
+  heralded_2q_success_prob: null
+submit:
+  provider: aqt
+  adapter: aqt
+  dialect: aqt-json
+  device: aqt_pine
+  max_shots: 2000
+  max_gates: 50000
+  pricing:
+    per_task_usd: 0.0
+    per_shot_usd: 0.0
+    per_minute_usd: 0.0
+  options: {}

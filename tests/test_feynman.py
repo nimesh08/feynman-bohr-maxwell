@@ -1,0 +1,204 @@
+"""Comprehensive unit and verification tests for the Feynman (.fyn) language front-end."""
+
+from __future__ import annotations
+
+import math
+import numpy as np
+import pytest
+
+from bohr import simulate_unitary
+from feynman import (
+    FeynmanError,
+    check_feynman,
+    compile_feynman_to_bohr,
+    load_grammar_text,
+    lower_feynman,
+    parse_feynman,
+)
+from feynman.cli import main as feynman_cli_main
+
+
+def test_grammar_loads_and_parses_module() -> None:
+    grammar = load_grammar_text()
+    assert "module_decl" in grammar
+    assert "compute_stmt" in grammar
+
+    src = """
+    module simple_bell {
+        qreg q[2];
+        creg c[2];
+        h q[0];
+        cx q[0], q[1];
+        measure q[0..1] -> c[0..1];
+    }
+    """
+    prog = parse_feynman(src)
+    assert prog.module_name == "simple_bell"
+    ctx = check_feynman(prog)
+    assert ctx.num_qubits == 2
+    assert ctx.num_clbits == 2
+
+
+def test_rule_f1_unitarity_verifier_positive_and_negative() -> None:
+    valid_src = """
+    module valid_op {
+        qreg q[1];
+        operator hadamard[2] = [
+            [1 / sqrt(2),  1 / sqrt(2)],
+            [1 / sqrt(2), -1 / sqrt(2)]
+        ];
+        hadamard q[0];
+    }
+    """
+    bohr = lower_feynman(valid_src)
+    u = simulate_unitary(bohr)
+    expected_h = np.array([[1, 1], [1, -1]], dtype=np.complex128) / math.sqrt(2)
+    overlap = abs(np.trace(expected_h.conj().T @ u)) / 2.0
+    assert overlap == pytest.approx(1.0, abs=1e-10)
+
+    non_unitary_src = """
+    module bad_op {
+        qreg q[1];
+        operator non_u[2] = [
+            [1.0, 1.0],
+            [0.0, 1.0]
+        ];
+        non_u q[0];
+    }
+    """
+    with pytest.raises(FeynmanError) as exc_info:
+        check_feynman(parse_feynman(non_unitary_src))
+    assert exc_info.value.diagnostic.code == "F1"
+    formatted = exc_info.value.format_diagnostic(non_unitary_src, filename="bad_op.fyn")
+    assert "F1" in formatted
+    assert "bad_op.fyn" in formatted
+
+
+def test_rule_f2_ket_dimension_and_norm() -> None:
+    valid_ket_src = """
+    module valid_ket {
+        qreg q[2];
+        ket bell[4] = [1 / sqrt(2), 0, 0, 1 / sqrt(2)];
+        prepare q[0..1] = bell;
+    }
+    """
+    bohr = lower_feynman(valid_ket_src)
+    u = simulate_unitary(bohr)
+    state = u[:, 0]
+    assert abs(state[0]) ** 2 == pytest.approx(0.5, abs=1e-9)
+    assert abs(state[3]) ** 2 == pytest.approx(0.5, abs=1e-9)
+
+    bad_dim_src = """
+    module bad_ket_dim {
+        qreg q[2];
+        ket bad[3] = [1, 0, 0];
+    }
+    """
+    with pytest.raises(FeynmanError) as exc_dim:
+        check_feynman(parse_feynman(bad_dim_src))
+    assert exc_dim.value.diagnostic.code == "F2"
+
+    bad_norm_src = """
+    module bad_ket_norm {
+        qreg q[1];
+        ket unnorm[2] = [1.0, 1.0];
+    }
+    """
+    with pytest.raises(FeynmanError) as exc_norm:
+        check_feynman(parse_feynman(bad_norm_src))
+    assert exc_norm.value.diagnostic.code == "F2"
+
+
+def test_rules_f3_f4_f5_f6_negative_diagnostics() -> None:
+    # F3: Out-of-bounds qubit index
+    f3_src = """
+    module f3_test {
+        qreg q[2];
+        h q[5];
+    }
+    """
+    with pytest.raises(FeynmanError) as exc_f3:
+        check_feynman(parse_feynman(f3_src))
+    assert exc_f3.value.diagnostic.code == "F3"
+
+    # F4: No-cloning / duplicate wire operand in 2Q gate
+    f4_src = """
+    module f4_test {
+        qreg q[2];
+        cx q[0], q[0];
+    }
+    """
+    with pytest.raises(FeynmanError) as exc_f4:
+        check_feynman(parse_feynman(f4_src))
+    assert exc_f4.value.diagnostic.code == "F4"
+
+    # F5: Non-unitary measure inside compute block
+    f5_src = """
+    module f5_test {
+        qreg q[2];
+        creg c[2];
+        compute {
+            measure q[0] -> c[0];
+        } action {
+            z q[1];
+        }
+    }
+    """
+    with pytest.raises(FeynmanError) as exc_f5:
+        check_feynman(parse_feynman(f5_src))
+    assert exc_f5.value.diagnostic.code == "F5"
+
+    # F6: Gate arity mismatch
+    f6_src = """
+    module f6_test {
+        qreg q[2];
+        cx q[0];
+    }
+    """
+    with pytest.raises(FeynmanError) as exc_f6:
+        check_feynman(parse_feynman(f6_src))
+    assert exc_f6.value.diagnostic.code == "F6"
+
+
+def test_bennett_compute_action_uncomputation_and_modifiers() -> None:
+    src = """
+    module bennett_and_modifiers {
+        qreg q[3];
+        x q[0];
+        x q[1];
+        compute {
+            ccx q[0], q[1], q[2];
+        } action {
+            z q[2];
+        }
+        pow(0.5) x q[0];
+        inverse pow(0.5) x q[0];
+    }
+    """
+    bohr = compile_feynman_to_bohr(src)
+    u = simulate_unitary(bohr)
+    # Initial state |000> -> x q[0], x q[1] -> |110> -> phase flip via ancilla q[2] -> -|110>
+    # In 3Q big-endian basis, |110> is index 6 (4 + 2 + 0)
+    state = u[:, 0]
+    assert abs(state[6]) ** 2 == pytest.approx(1.0, abs=1e-9)
+    assert state[6].real == pytest.approx(-1.0, abs=1e-9)
+
+
+def test_ising_and_rydberg_primitives_and_cli(tmp_path) -> None:
+    src = """
+    module analog_primitives {
+        qreg q[3];
+        ising_minimize(steps=1, gamma=0.4, beta=0.3) q[0..2];
+        rydberg_evolve(omega=2.5, delta=1.0, duration_ns=100.0) q[0..2];
+    }
+    """
+    fyn_file = tmp_path / "analog.fyn"
+    bhr_file = tmp_path / "analog.bhr"
+    fyn_file.write_text(src, encoding="utf-8")
+
+    rc = feynman_cli_main([str(fyn_file), "-o", str(bhr_file)])
+    assert rc == 0
+    assert bhr_file.exists()
+    bhr_text = bhr_file.read_text(encoding="utf-8")
+    assert "rzz" in bhr_text
+    assert "rx" in bhr_text

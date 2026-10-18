@@ -1,0 +1,14 @@
+// Benchmark 5b: 4-Qubit 1D Transverse-Field Ising Model (TFIM) Trotter Evolution
+// Preserves native fractional rzz(theta) on IBM Heron and Quantinuum H2.
+module tfim_4q_trotter {
+    qreg q[4];
+    creg c[4];
+
+    // Initialize in |+>^{\otimes 4}
+    h q[0..4];
+
+    // 2-step 1D Ising Trotter-Suzuki evolution
+    ising_minimize(steps=2, gamma=0.35, beta=0.25) q[0..4];
+
+    measure q -> c;
+}

@@ -1,0 +1,10 @@
+{
+  "provider": "google",
+  "job_id": "projects/quantum/processors/willow/jobs/golden-001",
+  "status": "COMPLETED",
+  "endianness": "big",
+  "counts": {
+    "00": 512,
+    "11": 512
+  }
+}

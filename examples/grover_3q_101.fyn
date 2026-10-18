@@ -1,0 +1,28 @@
+// Benchmark 3: 3-Qubit Grover Search (k = 2 iterations) for Marked State |101>
+// Exact analytical probability: P("101") = 121/128 = 0.9453125, P(x != "101") = 1/128 = 0.0078125
+module grover_3q_101 {
+    qreg q[3];
+    creg c[3];
+
+    // Uniform superposition |+>^3
+    h q[0..3];
+
+    for iter in 0..2 {
+        // Phase Oracle for |101> (q[0]=1, q[1]=0, q[2]=1) with Bennett compute/action
+        compute {
+            x q[1];
+        } action {
+            ctrl(2) z q[0], q[1], q[2];
+        }
+
+        // Grover Diffusion Operator 2|+><+| - I
+        compute {
+            h q[0..3];
+            x q[0..3];
+        } action {
+            ctrl(2) z q[0], q[1], q[2];
+        }
+    }
+
+    measure q -> c;
+}

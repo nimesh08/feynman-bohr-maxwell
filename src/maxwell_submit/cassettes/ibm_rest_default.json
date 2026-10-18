@@ -1,0 +1,10 @@
+{
+  "provider": "ibm_rest",
+  "job_id": "ibm-rest-2025-05-01-golden-001",
+  "status": "COMPLETED",
+  "endianness": "little",
+  "counts": {
+    "00": 512,
+    "11": 512
+  }
+}
