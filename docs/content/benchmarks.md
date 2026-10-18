@@ -105,6 +105,6 @@ Note: `(benchmark, chip)` pairs where the circuit's logical qubit count exceeds 
 | `complex_teleported_grover_6q` | `quera_gemini` | `neutral_atom` | 6 | 169 -> 99 | 62 | 35 | 0 | 71 | 54500.0 | 0.7721 |
 | `complex_teleported_grover_6q` | `quandela_belenos` | `photonic` | 6 | 169 -> 99 | 121 | 53 | 12 | 117 | 2925.0 | 0.5185 |
 | `complex_teleported_grover_6q` | `intel_tunnel_falls` | `silicon_spin` | 6 | 169 -> 99 | 121 | 102 | 12 | 164 | 8170.0 | 0.4896 |
-| `complex_teleported_grover_6q` | `alicebob_emu_6q_physical` | `superconducting_cat` | 6 | 169 -> 99 | 94 | 54 | 13 | 92 | 19300.0 | 0.6451 |
+| `complex_teleported_grover_6q` | `alicebob_emu_6q_physical` | `superconducting_cat` | 6 | 169 -> 99 | 88 | 53 | 12 | 95 | 18200.0 | 0.6577 |
 | `complex_teleported_grover_6q` | `microsoft_majorana_1` | `topological` | 6 | 169 -> 99 | 112 | 35 | 0 | 101 | 14300.0 | 0.9989 |
 | `complex_teleported_grover_6q` | `dwave_advantage_system4_1` | `quantum_annealing` | 6 | 169 -> 99 | 54 | 37 | 0 | 70 | 4504.0 | 0.8622 |

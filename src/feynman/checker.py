@@ -84,6 +84,7 @@ BUILTIN_GATE_SIGNATURES: dict[str, tuple[int, int]] = {
     "cry": (1, 2),
     "ccx": (0, 3),
     "toffoli": (0, 3),
+    "ccz": (0, 3),
     "cswap": (0, 3),
     "fredkin": (0, 3),
 }

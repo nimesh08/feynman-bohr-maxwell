@@ -109,6 +109,19 @@ def invert_bohr_ops(ops: list[BohrOp]) -> list[BohrOp]:
     return [_invert_single_op(op) for op in reversed(ops)]
 
 
+def _invalidate_ccz_parity(
+    ccz_parity: dict[tuple[int, int, int], int] | None,
+    wires: list[int],
+) -> None:
+    """Invalidate any cached CCZ orientation parity overlapping with `wires`."""
+    if not ccz_parity:
+        return
+    wire_set = set(wires)
+    stale_keys = [k for k in ccz_parity if wire_set.intersection(k)]
+    for k in stale_keys:
+        del ccz_parity[k]
+
+
 def _emit_ctrl_1q_matrix(
     ctrls: list[int],
     target: int,
@@ -126,6 +139,7 @@ def _emit_ctrl_1q_matrix(
 
     if k == 1:
         c = ctrls[0]
+        _invalidate_ccz_parity(ccz_parity, [c, target])
         if np.linalg.norm(u_mat - x_mat) < 1e-10:
             return [BohrOp(op="cx", qubits=[c, target])], 0.0
         if np.linalg.norm(u_mat - z_mat) < 1e-10:
@@ -137,6 +151,7 @@ def _emit_ctrl_1q_matrix(
     # Check if u_mat is X or Z up to phase when k == 2 (standard Toffoli / CCZ)
     if k == 2:
         if np.linalg.norm(u_mat - x_mat) < 1e-10:
+            _invalidate_ccz_parity(ccz_parity, ctrls + [target])
             tmp = BohrProgram(num_qubits=max(ctrls + [target]) + 1)
             append_ccx_decomposition(tmp, ctrls[0], ctrls[1], target)
             return tmp.topological_ops(include_alloc=False), 0.0
@@ -144,13 +159,16 @@ def _emit_ctrl_1q_matrix(
             tmp = BohrProgram(num_qubits=max(ctrls + [target]) + 1)
             c0, c1, tgt = ctrls[0], ctrls[1], target
             if ccz_parity is not None:
-                key = tuple(sorted((c0, c1, tgt)))
-                parity = ccz_parity.get(key, 0)  # type: ignore[arg-type]
-                ccz_parity[key] = parity ^ 1  # type: ignore[index]
+                q_a, q_b, q_c = sorted((c0, c1, tgt))
+                key: tuple[int, int, int] = (q_a, q_b, q_c)
+                parity = ccz_parity.get(key, 0)
+                ccz_parity[key] = parity ^ 1
                 if parity == 1:
                     c0, tgt = tgt, c0
             append_ccz_decomposition(tmp, c0, c1, tgt)
             return tmp.topological_ops(include_alloc=False), 0.0
+
+    _invalidate_ccz_parity(ccz_parity, ctrls + [target])
 
     # Sleator-Weinfurter recursive decomposition: V^2 = U
     v_mat = _matrix_fractional_power(u_mat, 0.5)
@@ -196,6 +214,7 @@ def _apply_controlled_single_op(
         t = op.qubits[0]
         if k == 1:
             c = ctrls[0]
+            _invalidate_ccz_parity(ccz_parity, [c, t])
             if name == "x":
                 return [BohrOp(op="cx", qubits=[c, t])], 0.0
             if name == "z":
@@ -230,6 +249,7 @@ def _apply_controlled_single_op(
         if name == "cz":
             return _emit_ctrl_1q_matrix(ctrls + [q0], q1, gate_matrix_1q("z"), ccz_parity=ccz_parity)
         if name == "swap" and k == 1:
+            _invalidate_ccz_parity(ccz_parity, ctrls + [q0, q1])
             tmp = BohrProgram(num_qubits=max(ctrls + [q0, q1]) + 1)
             append_cswap_decomposition(tmp, ctrls[0], q0, q1)
             return tmp.topological_ops(include_alloc=False), 0.0
@@ -319,6 +339,7 @@ def lower_feynman(prog_or_source: FeynmanProgram | str) -> BohrProgram:
                 qwires: list[int] = []
                 for qa in stmt.qargs:
                     qwires.extend(resolve_qarg_wires(qa, ctx, env, local_qmap, []))
+                _invalidate_ccz_parity(ccz_parity, qwires)
                 if stmt.cargs:
                     meas_cbits: list[int] = []
                     for ca in stmt.cargs:
@@ -335,6 +356,7 @@ def lower_feynman(prog_or_source: FeynmanProgram | str) -> BohrProgram:
                 qwires = []
                 for qa in stmt.qargs:
                     qwires.extend(resolve_qarg_wires(qa, ctx, env, local_qmap, []))
+                _invalidate_ccz_parity(ccz_parity, qwires)
                 for q in qwires:
                     ops_acc.append(BohrOp(op="reset", qubits=[q]))
                 continue
@@ -347,6 +369,7 @@ def lower_feynman(prog_or_source: FeynmanProgram | str) -> BohrProgram:
                             qwires.append(w)
                 if not qwires:
                     qwires = list(range(bohr.num_qubits))
+                _invalidate_ccz_parity(ccz_parity, qwires)
                 ops_acc.append(BohrOp(op="barrier", qubits=qwires))
                 continue
 
@@ -363,6 +386,7 @@ def lower_feynman(prog_or_source: FeynmanProgram | str) -> BohrProgram:
                         ops_acc.append(pop)
                     gp_acc += pgp
                 elif len(qwires) == 2:
+                    _invalidate_ccz_parity(ccz_parity, qwires)
                     # Complete vec (4,) to 4x4 unitary via QR
                     mat = np.eye(4, dtype=np.complex128)
                     mat[:, 0] = vec
@@ -390,6 +414,7 @@ def lower_feynman(prog_or_source: FeynmanProgram | str) -> BohrProgram:
                             if q not in active_q:
                                 active_q.append(q)
                     qwires = active_q
+                    _invalidate_ccz_parity(ccz_parity, qwires)
                     for _ in range(steps):
                         ops_acc.extend([op.copy() for op in body_ops])
                         for q in qwires:
@@ -397,6 +422,7 @@ def lower_feynman(prog_or_source: FeynmanProgram | str) -> BohrProgram:
                 else:
                     if not qwires:
                         qwires = list(range(bohr.num_qubits))
+                    _invalidate_ccz_parity(ccz_parity, qwires)
                     for _ in range(steps):
                         for idx in range(len(qwires) - 1):
                             ops_acc.append(
@@ -427,6 +453,7 @@ def lower_feynman(prog_or_source: FeynmanProgram | str) -> BohrProgram:
                     qwires.extend(resolve_qarg_wires(qa, ctx, env, local_qmap, []))
                 if not qwires:
                     qwires = list(range(bohr.num_qubits))
+                _invalidate_ccz_parity(ccz_parity, qwires)
                 dt = duration * 1e-3  # rad/us * ns -> rad
                 theta_x = omega * dt
                 theta_z = -delta * dt
@@ -481,7 +508,7 @@ def lower_feynman(prog_or_source: FeynmanProgram | str) -> BohrProgram:
                 b_ops: list[BohrOp] = []
                 b_gp = 0.0
                 for w in arg_lists[0]:
-                    ops_1, gp_1 = _lower_base_gate(stmt.name, params, [w], env)
+                    ops_1, gp_1 = _lower_base_gate(stmt.name, params, [w], env, has_ctrl=False)
                     ops_1, gp_1 = _apply_modifiers_to_ops(stmt.modifiers, ops_1, gp_1, [], env)
                     b_ops.extend(ops_1)
                     b_gp += gp_1
@@ -491,7 +518,7 @@ def lower_feynman(prog_or_source: FeynmanProgram | str) -> BohrProgram:
         ctrls = flat_wires[:extra_ctrl]
         targets = flat_wires[extra_ctrl:]
 
-        base_ops, base_gp = _lower_base_gate(stmt.name, params, targets, env)
+        base_ops, base_gp = _lower_base_gate(stmt.name, params, targets, env, has_ctrl=extra_ctrl > 0)
         return _apply_modifiers_to_ops(stmt.modifiers, base_ops, base_gp, ctrls, env)
 
     def _lower_base_gate(
@@ -499,8 +526,32 @@ def lower_feynman(prog_or_source: FeynmanProgram | str) -> BohrProgram:
         params: list[float],
         targets: list[int],
         env: dict[str, Any],
+        has_ctrl: bool = False,
     ) -> tuple[list[BohrOp], float]:
         low = gname.lower()
+        if low == "ccz" and not has_ctrl:
+            return _emit_ctrl_1q_matrix(
+                [targets[0], targets[1]],
+                targets[2],
+                gate_matrix_1q("z"),
+                ccz_parity=ccz_parity,
+            )
+        if gname in ctx.gates:
+            gdecl = ctx.gates[gname]
+            sub_env = dict(env)
+            for pname, pval in zip(gdecl.params, params, strict=False):
+                sub_env[pname] = pval
+            sub_qmap = dict(zip(gdecl.qubits, targets, strict=False))
+            return lower_stmts_to_ops(gdecl.body, sub_env, sub_qmap)
+        if not has_ctrl and len(targets) >= 2:
+            _invalidate_ccz_parity(ccz_parity, targets)
+        if low == "ccz":
+            return _emit_ctrl_1q_matrix(
+                [targets[0], targets[1]],
+                targets[2],
+                gate_matrix_1q("z"),
+                ccz_parity=None,
+            )
         if low in ("cnot", "cx"):
             return [BohrOp(op="cx", qubits=list(targets))], 0.0
         if low in ("ccx", "toffoli"):
@@ -515,13 +566,6 @@ def lower_feynman(prog_or_source: FeynmanProgram | str) -> BohrProgram:
             return [BohrOp(op="u3", qubits=list(targets), params=list(params))], 0.0
         if low == "u1":
             return [BohrOp(op="p", qubits=list(targets), params=list(params))], 0.0
-        if gname in ctx.gates:
-            gdecl = ctx.gates[gname]
-            sub_env = dict(env)
-            for pname, pval in zip(gdecl.params, params, strict=False):
-                sub_env[pname] = pval
-            sub_qmap = dict(zip(gdecl.qubits, targets, strict=False))
-            return lower_stmts_to_ops(gdecl.body, sub_env, sub_qmap)
         if gname in ctx.operators:
             mat = ctx.operators[gname]
             if len(targets) == 1:

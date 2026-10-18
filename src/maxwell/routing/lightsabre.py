@@ -311,7 +311,7 @@ def _run_single_sabre_trial(
             dec_factor = max(decay.get(pa, 1.0), decay.get(pb, 1.0))
             swap_err = 3.0 * chip.edge_error_2q(pa, pb)
             noise = rng.uniform(0.0, 1e-4) if seed > 0 else 0.0
-            kak_bonus = -0.02 if (min(pa, pb), max(pa, pb)) == last_2q_edge else 0.0
+            kak_bonus = -0.25 if (min(pa, pb), max(pa, pb)) == last_2q_edge else 0.0
             score = dec_factor * (f_cost + e_cost) + swap_err + noise + kak_bonus
 
             reduces = new_min_hops < min_front_hops

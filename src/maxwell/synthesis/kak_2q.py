@@ -185,30 +185,15 @@ def synthesize_su4_for_entangler(
 
     base_chip = replace(
         load_chip("ibm_fez"),
+        vendor="ionq" if entangler == "zz" else "ibm",
         entangler=entangler,
         basis=basis,
+        directed_2q=False,
         secondary_entanglers=("rzz",) if allow_rzz else (),
         native_gates=("rz", "sx", "x", entangler) + (("rzz",) if allow_rzz else ()),
     )
-    kak_ops, _gp = synthesize_cartan_to_cx_ops(u4, q0, q1)
-    result: list[MaxwellInst] = []
-    for kop in kak_ops:
-        q_indices = [int(getattr(q, "index", q)) for q in kop.qubits]
-        gname = getattr(kop, "op", getattr(kop, "gate", "")).lower()
-        meta = (
-            kop.unitary_matrix
-            if getattr(kop, "unitary_matrix", None) is not None
-            else getattr(kop, "metadata", None)
-        )
-        if len(q_indices) == 1:
-            m1 = gate_matrix_1q(gname, kop.params, meta)
-            if m1 is not None:
-                result.extend(synthesize_1q_unitary(m1, q_indices[0], basis))
-        elif len(q_indices) == 2 and gname == "cx":
-            result.extend(
-                _synthesize_legal_cx(q_indices[0], q_indices[1], entangler, basis, base_chip)
-            )
-    return result
+    bop = BohrOp(op="su4", qubits=[q0, q1], metadata={"matrix": u4})
+    return synthesize_2q_op(bop, base_chip)
 
 
 def synthesize_2q_op(

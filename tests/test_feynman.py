@@ -239,3 +239,46 @@ def test_ctrl2_z_exact_6cx_ccz_lowering_and_grover_gate_counts() -> None:
     assert len(bohr_2.ops) == 86
     assert len(opt_2.ops) <= 62
 
+    # Direct ccz builtin gate and ccz_parity invalidation across intervening 2Q gates
+    direct_ccz_src = """
+    module direct_ccz_and_interleaved {
+        qreg q[3];
+        ccz q[0], q[1], q[2];
+        cx q[0], q[1];
+        ctrl(2) z q[0], q[1], q[2];
+    }
+    """
+    bohr_interleaved = lower_feynman(direct_ccz_src)
+    cx_ops = [op for op in bohr_interleaved.topological_ops(include_alloc=False) if op.op == "cx"]
+    # Because an intervening 2Q gate `cx q[0], q[1]` acted between the two CCZs, parity reset to 0,
+    # so both CCZs start with CX(1, 2) rather than alternating to CX(1, 0).
+    assert cx_ops[0].qubits[0].index == 1 and cx_ops[0].qubits[1].index == 2
+    assert cx_ops[7].qubits[0].index == 1 and cx_ops[7].qubits[1].index == 2
+
+
+def test_higher_order_ctrl3_z_and_x_lowering_and_equivalence() -> None:
+    from bohr import optimize_bohr
+
+    for gate_name, diag_or_perm in (("z", "z"), ("x", "x")):
+        src = f"""
+        module ctrl3_{gate_name} {{
+            qreg q[4];
+            ctrl(3) {gate_name} q[0], q[1], q[2], q[3];
+        }}
+        """
+        bohr_raw = lower_feynman(src)
+        bohr_opt = optimize_bohr(bohr_raw, opt_level=3)
+        u_raw = simulate_unitary(bohr_raw)
+        u_opt = simulate_unitary(bohr_opt)
+        expected = np.eye(16, dtype=np.complex128)
+        if diag_or_perm == "z":
+            expected[15, 15] = -1.0
+        else:
+            expected[14, 14] = 0.0
+            expected[15, 15] = 0.0
+            expected[14, 15] = 1.0
+            expected[15, 14] = 1.0
+        assert abs(np.trace(expected.conj().T @ u_raw)) / 16.0 == pytest.approx(1.0, abs=1e-9)
+        assert abs(np.trace(expected.conj().T @ u_opt)) / 16.0 == pytest.approx(1.0, abs=1e-9)
+
+
