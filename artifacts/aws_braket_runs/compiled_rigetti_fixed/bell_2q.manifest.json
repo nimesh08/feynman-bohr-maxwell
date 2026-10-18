@@ -1,0 +1,57 @@
+{
+  "schema_version": 2,
+  "schema": "fbm.manifest/v2",
+  "program_name": "bell_2q",
+  "chip": "rigetti_cepheus_1",
+  "target_chip": "rigetti_cepheus_1",
+  "vendor": "rigetti",
+  "modality": "superconducting_transmon",
+  "dialect": "qasm3-braket",
+  "artifact_sha256": "17311cc2bfc4fc563704a37a552ceff5b89bea85e1d9994c04a3a2ec13431922",
+  "num_qubits": 2,
+  "logical_qubits": 2,
+  "num_clbits": 2,
+  "index_base": 0,
+  "initial_layout": [
+    99,
+    100
+  ],
+  "final_layout": [
+    99,
+    100
+  ],
+  "relabel": {
+    "0": 99,
+    "1": 100
+  },
+  "measured_bits": [
+    {
+      "clbit": 0,
+      "physical_qubit": 99,
+      "logical_qubit": 0
+    },
+    {
+      "clbit": 1,
+      "physical_qubit": 100,
+      "logical_qubit": 1
+    }
+  ],
+  "post_select": {},
+  "estimated_cost_usd": 0.39,
+  "estimated_fidelity": 0.9454573896214764,
+  "metrics": {
+    "total_gates": 10,
+    "count_1q_pulse": 3,
+    "count_virtual_z": 6,
+    "count_2q": 1,
+    "two_q_breakdown": {
+      "cz": 1
+    },
+    "routed_swaps": 0,
+    "fused_swaps": 0,
+    "depth": 4,
+    "two_q_depth": 1,
+    "duration_ns": 1152.0,
+    "estimated_fidelity": 0.9454573896214764
+  }
+}

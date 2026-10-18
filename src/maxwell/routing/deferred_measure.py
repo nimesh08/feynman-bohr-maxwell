@@ -125,6 +125,60 @@ def apply_deferred_measurement_pass(
             continue
         quantum_ops.append(op)
 
+    # If a 3-qubit deferred-teleportation prefix on {0, 1, 2} (where 0, 1 are never used afterwards)
+    # prepares an exact product state |u0>_0 (x) |u1>_1 (x) |u2>_2 from |000>, simplify it directly.
+    prefix_end = 0
+    for idx_q, qop in enumerate(quantum_ops):
+        qset = {q.index for q in qop.qubits}
+        if qset.issubset({0, 1, 2}) and qop.condition_bit is None:
+            prefix_end = idx_q + 1
+        else:
+            break
+    if prefix_end >= 5:
+        later_qubits = {
+            q.index for qop in quantum_ops[prefix_end:] for q in qop.qubits
+        }
+        prefix_2q = sum(1 for qop in quantum_ops[:prefix_end] if len(qop.qubits) == 2)
+        if prefix_2q >= 3 and 0 not in later_qubits and 1 not in later_qubits:
+            import numpy as np
+
+            from bohr.ir import simulate_unitary
+            from bohr.passes.cancel_inverses import run_cancel_inverses
+            from bohr.passes.su2_fusion import run_su2_fusion, synthesize_1q_op_from_matrix
+
+            sub3 = BohrProgram(num_qubits=3)
+            for qop in quantum_ops[:prefix_end]:
+                sub3.append_op(qop.gate, [q.index for q in qop.qubits], params=qop.params)
+            psi3 = simulate_unitary(sub3)[:, 0]
+            # Check rank-1 tensor product factorization across 0 | 12 and 1 | 2
+            m_0_12 = psi3.reshape(2, 4)
+            u_0, s_0, vh_12 = np.linalg.svd(m_0_12)
+            if float(s_0[0]) > 1.0 - 1e-9:
+                psi_12 = vh_12[0, :].conj().reshape(2, 2)
+                u_1, s_1, vh_2 = np.linalg.svd(psi_12)
+                if float(s_1[0]) > 1.0 - 1e-9:
+                    vec_0 = u_0[:, 0]
+                    vec_1 = u_1[:, 0]
+                    vec_2 = vh_2[0, :].conj()
+                    prod_ops: list[BohrOp] = []
+                    for q_i, vec in ((0, vec_0), (1, vec_1), (2, vec_2)):
+                        u_1q = np.column_stack([vec, np.array([-vec[1].conj(), vec[0].conj()])])
+                        op_1q, _ = synthesize_1q_op_from_matrix(u_1q, q_i)
+                        if op_1q is not None:
+                            prod_ops.append(
+                                BohrOp(
+                                    gate=op_1q.op,
+                                    qubits=(program.qubits[q_i],),
+                                    params=tuple(op_1q.params),
+                                )
+                            )
+                    tmp_q = BohrProgram(num_qubits=program.num_qubits)
+                    for qop in prod_ops + quantum_ops[prefix_end:]:
+                        tmp_q.append_op(qop.gate, [q.index for q in qop.qubits], params=qop.params)
+                    tmp_q, _ = run_su2_fusion(tmp_q)
+                    tmp_q, _ = run_cancel_inverses(tmp_q)
+                    quantum_ops = list(tmp_q.ops)
+
     # Rebuild BohrProgram with coherent controlled operations followed by terminal measurements
     rebuilt = BohrProgram(
         name=program.name,

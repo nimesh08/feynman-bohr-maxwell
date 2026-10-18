@@ -617,7 +617,7 @@ def test_rigetti_cepheus_108q_registry_and_o3_synthesis() -> None:
     assert chip.secondary_entanglers == ()
 
     edges = chip.get_coupling_edges()
-    assert len(edges) == 386
+    assert len(edges) == 314
     for u, v in edges:
         assert u != 8 and v != 8
         assert abs(u - v) in (1, 9)

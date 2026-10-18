@@ -1,0 +1,1469 @@
+{
+  "total_combinations": 49,
+  "num_circuits": 7,
+  "num_real_qpus": 7,
+  "combinations": [
+    {
+      "target_id": "rigetti_cepheus_1_108q",
+      "chip_id": "rigetti_cepheus_1",
+      "device_arn": "arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1-108Q",
+      "region": "us-west-1",
+      "modality": "superconducting_transmon",
+      "circuit": "bell_2q.fyn",
+      "num_clbits": 2,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[2] q;\nbit[2] c;\nh q[0];\ncnot q[0], q[1];\nc[0] = measure q[0];\nc[1] = measure q[1];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "rigetti_cepheus_1_108q",
+      "chip_id": "rigetti_cepheus_1",
+      "device_arn": "arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1-108Q",
+      "region": "us-west-1",
+      "modality": "superconducting_transmon",
+      "circuit": "grover_3q_101.fyn",
+      "num_clbits": 3,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[3] q;\nbit[3] c;\nh q[0];\nh q[1];\nh q[2];\n// Phase oracle for |101>\nx q[1];\nh q[2];\nccnot q[0], q[1], q[2];\nh q[2];\nx q[1];\n// Grover diffusion operator\nh q[0];\nh q[1];\nh q[2];\nx q[0];\nx q[1];\nx q[2];\nh q[2];\nccnot q[0], q[1], q[2];\nh q[2];\nx q[0];\nx q[1];\nx q[2];\nh q[0];\nh q[1];\nh q[2];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "rigetti_cepheus_1_108q",
+      "chip_id": "rigetti_cepheus_1",
+      "device_arn": "arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1-108Q",
+      "region": "us-west-1",
+      "modality": "superconducting_transmon",
+      "circuit": "qft_4q_roundtrip.fyn",
+      "num_clbits": 4,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[4] q;\nbit[4] c;\n// Prepare |0101>\nx q[1];\nx q[3];\n// Forward 4-qubit QFT\nh q[0];\nphaseshift(1.5707963267948966) q[0];\ncnot q[1], q[0];\nphaseshift(-0.7853981633974483) q[0];\ncnot q[1], q[0];\nphaseshift(0.7853981633974483) q[1];\ncnot q[2], q[0];\nphaseshift(-0.39269908169872414) q[0];\ncnot q[2], q[0];\ncnot q[3], q[0];\nphaseshift(-0.19634954084936207) q[0];\ncnot q[3], q[0];\nh q[1];\ncnot q[2], q[1];\nphaseshift(-0.7853981633974483) q[1];\ncnot q[2], q[1];\ncnot q[3], q[1];\nphaseshift(-0.39269908169872414) q[1];\ncnot q[3], q[1];\nh q[2];\ncnot q[3], q[2];\nphaseshift(-0.7853981633974483) q[2];\ncnot q[3], q[2];\nh q[3];\n// Inverse 4-qubit QFT\nh q[3];\ncnot q[3], q[2];\nphaseshift(0.7853981633974483) q[2];\ncnot q[3], q[2];\nh q[2];\ncnot q[3], q[1];\nphaseshift(0.39269908169872414) q[1];\ncnot q[3], q[1];\ncnot q[2], q[1];\nphaseshift(0.7853981633974483) q[1];\ncnot q[2], q[1];\nh q[1];\ncnot q[3], q[0];\nphaseshift(0.19634954084936207) q[0];\ncnot q[3], q[0];\ncnot q[2], q[0];\nphaseshift(0.39269908169872414) q[0];\ncnot q[2], q[0];\nphaseshift(-0.7853981633974483) q[1];\ncnot q[1], q[0];\nphaseshift(0.7853981633974483) q[0];\ncnot q[1], q[0];\nphaseshift(-1.5707963267948966) q[0];\nh q[0];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "rigetti_cepheus_1_108q",
+      "chip_id": "rigetti_cepheus_1",
+      "device_arn": "arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1-108Q",
+      "region": "us-west-1",
+      "modality": "superconducting_transmon",
+      "circuit": "tfim_4q_trotter.fyn",
+      "num_clbits": 4,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[4] q;\nbit[4] c;\nh q[0];\nh q[1];\nh q[2];\nh q[3];\n// Trotter step 1\ncnot q[0], q[1];\nrz(0.7) q[1];\ncnot q[0], q[1];\ncnot q[1], q[2];\nrz(0.7) q[2];\ncnot q[1], q[2];\ncnot q[2], q[3];\nrz(0.7) q[3];\ncnot q[2], q[3];\nrx(0.5) q[0];\nrx(0.5) q[1];\nrx(0.5) q[2];\nrx(0.5) q[3];\n// Trotter step 2\ncnot q[0], q[1];\nrz(0.7) q[1];\ncnot q[0], q[1];\ncnot q[1], q[2];\nrz(0.7) q[2];\ncnot q[1], q[2];\ncnot q[2], q[3];\nrz(0.7) q[3];\ncnot q[2], q[3];\nrx(0.5) q[0];\nrx(0.5) q[1];\nrx(0.5) q[2];\nrx(0.5) q[3];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "rigetti_cepheus_1_108q",
+      "chip_id": "rigetti_cepheus_1",
+      "device_arn": "arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1-108Q",
+      "region": "us-west-1",
+      "modality": "superconducting_transmon",
+      "circuit": "bv_5q_s1011.fyn",
+      "num_clbits": 4,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[5] q;\nbit[4] c;\nx q[4];\nh q[4];\nh q[0];\nh q[1];\nh q[2];\nh q[3];\ncnot q[0], q[4];\ncnot q[2], q[4];\ncnot q[3], q[4];\nh q[0];\nh q[1];\nh q[2];\nh q[3];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "rigetti_cepheus_1_108q",
+      "chip_id": "rigetti_cepheus_1",
+      "device_arn": "arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1-108Q",
+      "region": "us-west-1",
+      "modality": "superconducting_transmon",
+      "circuit": "complex_teleported_grover_6q.fyn",
+      "num_clbits": 6,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[6] q;\nbit[6] c;\n// Prepare initial superposition + Bell pair on q[1], q[2]\nh q[0];\nh q[3];\nh q[4];\nh q[1];\ncnot q[1], q[2];\n// Quantum state teleportation q[0] -> q[2] (deferred measurement form)\ncnot q[0], q[1];\nh q[0];\ncnot q[1], q[2];\ncz q[0], q[2];\n// 3-qubit Grover on (q[2], q[3], q[4]) for |101>\nx q[3];\nh q[4];\nccnot q[2], q[3], q[4];\nh q[4];\nx q[3];\nh q[2];\nh q[3];\nh q[4];\nx q[2];\nx q[3];\nx q[4];\nh q[4];\nccnot q[2], q[3], q[4];\nh q[4];\nx q[2];\nx q[3];\nx q[4];\nh q[2];\nh q[3];\nh q[4];\n// Auxiliary Bell pair + uncompute on q[5]\ncnot q[2], q[5];\ncnot q[2], q[5];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\nc[4] = measure q[4];\nc[5] = measure q[5];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "rigetti_cepheus_1_108q",
+      "chip_id": "rigetti_cepheus_1",
+      "device_arn": "arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1-108Q",
+      "region": "us-west-1",
+      "modality": "superconducting_transmon",
+      "circuit": "ghz_8q.fyn",
+      "num_clbits": 8,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[8] q;\nbit[8] c;\nh q[0];\ncnot q[0], q[4];\ncnot q[0], q[2];\ncnot q[4], q[6];\ncnot q[0], q[1];\ncnot q[2], q[3];\ncnot q[4], q[5];\ncnot q[6], q[7];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\nc[4] = measure q[4];\nc[5] = measure q[5];\nc[6] = measure q[6];\nc[7] = measure q[7];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "iqm_garnet",
+      "chip_id": "iqm_garnet",
+      "device_arn": "arn:aws:braket:eu-north-1::device/qpu/iqm/Garnet",
+      "region": "eu-north-1",
+      "modality": "superconducting_transmon",
+      "circuit": "bell_2q.fyn",
+      "num_clbits": 2,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[2] q;\nbit[2] c;\nh q[0];\ncnot q[0], q[1];\nc[0] = measure q[0];\nc[1] = measure q[1];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "iqm_garnet",
+      "chip_id": "iqm_garnet",
+      "device_arn": "arn:aws:braket:eu-north-1::device/qpu/iqm/Garnet",
+      "region": "eu-north-1",
+      "modality": "superconducting_transmon",
+      "circuit": "grover_3q_101.fyn",
+      "num_clbits": 3,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[3] q;\nbit[3] c;\nh q[0];\nh q[1];\nh q[2];\n// Phase oracle for |101>\nx q[1];\nh q[2];\nccnot q[0], q[1], q[2];\nh q[2];\nx q[1];\n// Grover diffusion operator\nh q[0];\nh q[1];\nh q[2];\nx q[0];\nx q[1];\nx q[2];\nh q[2];\nccnot q[0], q[1], q[2];\nh q[2];\nx q[0];\nx q[1];\nx q[2];\nh q[0];\nh q[1];\nh q[2];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "iqm_garnet",
+      "chip_id": "iqm_garnet",
+      "device_arn": "arn:aws:braket:eu-north-1::device/qpu/iqm/Garnet",
+      "region": "eu-north-1",
+      "modality": "superconducting_transmon",
+      "circuit": "qft_4q_roundtrip.fyn",
+      "num_clbits": 4,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[4] q;\nbit[4] c;\n// Prepare |0101>\nx q[1];\nx q[3];\n// Forward 4-qubit QFT\nh q[0];\nphaseshift(1.5707963267948966) q[0];\ncnot q[1], q[0];\nphaseshift(-0.7853981633974483) q[0];\ncnot q[1], q[0];\nphaseshift(0.7853981633974483) q[1];\ncnot q[2], q[0];\nphaseshift(-0.39269908169872414) q[0];\ncnot q[2], q[0];\ncnot q[3], q[0];\nphaseshift(-0.19634954084936207) q[0];\ncnot q[3], q[0];\nh q[1];\ncnot q[2], q[1];\nphaseshift(-0.7853981633974483) q[1];\ncnot q[2], q[1];\ncnot q[3], q[1];\nphaseshift(-0.39269908169872414) q[1];\ncnot q[3], q[1];\nh q[2];\ncnot q[3], q[2];\nphaseshift(-0.7853981633974483) q[2];\ncnot q[3], q[2];\nh q[3];\n// Inverse 4-qubit QFT\nh q[3];\ncnot q[3], q[2];\nphaseshift(0.7853981633974483) q[2];\ncnot q[3], q[2];\nh q[2];\ncnot q[3], q[1];\nphaseshift(0.39269908169872414) q[1];\ncnot q[3], q[1];\ncnot q[2], q[1];\nphaseshift(0.7853981633974483) q[1];\ncnot q[2], q[1];\nh q[1];\ncnot q[3], q[0];\nphaseshift(0.19634954084936207) q[0];\ncnot q[3], q[0];\ncnot q[2], q[0];\nphaseshift(0.39269908169872414) q[0];\ncnot q[2], q[0];\nphaseshift(-0.7853981633974483) q[1];\ncnot q[1], q[0];\nphaseshift(0.7853981633974483) q[0];\ncnot q[1], q[0];\nphaseshift(-1.5707963267948966) q[0];\nh q[0];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "iqm_garnet",
+      "chip_id": "iqm_garnet",
+      "device_arn": "arn:aws:braket:eu-north-1::device/qpu/iqm/Garnet",
+      "region": "eu-north-1",
+      "modality": "superconducting_transmon",
+      "circuit": "tfim_4q_trotter.fyn",
+      "num_clbits": 4,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[4] q;\nbit[4] c;\nh q[0];\nh q[1];\nh q[2];\nh q[3];\n// Trotter step 1\ncnot q[0], q[1];\nrz(0.7) q[1];\ncnot q[0], q[1];\ncnot q[1], q[2];\nrz(0.7) q[2];\ncnot q[1], q[2];\ncnot q[2], q[3];\nrz(0.7) q[3];\ncnot q[2], q[3];\nrx(0.5) q[0];\nrx(0.5) q[1];\nrx(0.5) q[2];\nrx(0.5) q[3];\n// Trotter step 2\ncnot q[0], q[1];\nrz(0.7) q[1];\ncnot q[0], q[1];\ncnot q[1], q[2];\nrz(0.7) q[2];\ncnot q[1], q[2];\ncnot q[2], q[3];\nrz(0.7) q[3];\ncnot q[2], q[3];\nrx(0.5) q[0];\nrx(0.5) q[1];\nrx(0.5) q[2];\nrx(0.5) q[3];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "iqm_garnet",
+      "chip_id": "iqm_garnet",
+      "device_arn": "arn:aws:braket:eu-north-1::device/qpu/iqm/Garnet",
+      "region": "eu-north-1",
+      "modality": "superconducting_transmon",
+      "circuit": "bv_5q_s1011.fyn",
+      "num_clbits": 4,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[5] q;\nbit[4] c;\nx q[4];\nh q[4];\nh q[0];\nh q[1];\nh q[2];\nh q[3];\ncnot q[0], q[4];\ncnot q[2], q[4];\ncnot q[3], q[4];\nh q[0];\nh q[1];\nh q[2];\nh q[3];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "iqm_garnet",
+      "chip_id": "iqm_garnet",
+      "device_arn": "arn:aws:braket:eu-north-1::device/qpu/iqm/Garnet",
+      "region": "eu-north-1",
+      "modality": "superconducting_transmon",
+      "circuit": "complex_teleported_grover_6q.fyn",
+      "num_clbits": 6,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[6] q;\nbit[6] c;\n// Prepare initial superposition + Bell pair on q[1], q[2]\nh q[0];\nh q[3];\nh q[4];\nh q[1];\ncnot q[1], q[2];\n// Quantum state teleportation q[0] -> q[2] (deferred measurement form)\ncnot q[0], q[1];\nh q[0];\ncnot q[1], q[2];\ncz q[0], q[2];\n// 3-qubit Grover on (q[2], q[3], q[4]) for |101>\nx q[3];\nh q[4];\nccnot q[2], q[3], q[4];\nh q[4];\nx q[3];\nh q[2];\nh q[3];\nh q[4];\nx q[2];\nx q[3];\nx q[4];\nh q[4];\nccnot q[2], q[3], q[4];\nh q[4];\nx q[2];\nx q[3];\nx q[4];\nh q[2];\nh q[3];\nh q[4];\n// Auxiliary Bell pair + uncompute on q[5]\ncnot q[2], q[5];\ncnot q[2], q[5];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\nc[4] = measure q[4];\nc[5] = measure q[5];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "iqm_garnet",
+      "chip_id": "iqm_garnet",
+      "device_arn": "arn:aws:braket:eu-north-1::device/qpu/iqm/Garnet",
+      "region": "eu-north-1",
+      "modality": "superconducting_transmon",
+      "circuit": "ghz_8q.fyn",
+      "num_clbits": 8,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[8] q;\nbit[8] c;\nh q[0];\ncnot q[0], q[4];\ncnot q[0], q[2];\ncnot q[4], q[6];\ncnot q[0], q[1];\ncnot q[2], q[3];\ncnot q[4], q[5];\ncnot q[6], q[7];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\nc[4] = measure q[4];\nc[5] = measure q[5];\nc[6] = measure q[6];\nc[7] = measure q[7];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "iqm_emerald",
+      "chip_id": "iqm_emerald",
+      "device_arn": "arn:aws:braket:eu-north-1::device/qpu/iqm/Emerald",
+      "region": "eu-north-1",
+      "modality": "superconducting_transmon",
+      "circuit": "bell_2q.fyn",
+      "num_clbits": 2,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[2] q;\nbit[2] c;\nh q[0];\ncnot q[0], q[1];\nc[0] = measure q[0];\nc[1] = measure q[1];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "iqm_emerald",
+      "chip_id": "iqm_emerald",
+      "device_arn": "arn:aws:braket:eu-north-1::device/qpu/iqm/Emerald",
+      "region": "eu-north-1",
+      "modality": "superconducting_transmon",
+      "circuit": "grover_3q_101.fyn",
+      "num_clbits": 3,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[3] q;\nbit[3] c;\nh q[0];\nh q[1];\nh q[2];\n// Phase oracle for |101>\nx q[1];\nh q[2];\nccnot q[0], q[1], q[2];\nh q[2];\nx q[1];\n// Grover diffusion operator\nh q[0];\nh q[1];\nh q[2];\nx q[0];\nx q[1];\nx q[2];\nh q[2];\nccnot q[0], q[1], q[2];\nh q[2];\nx q[0];\nx q[1];\nx q[2];\nh q[0];\nh q[1];\nh q[2];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "iqm_emerald",
+      "chip_id": "iqm_emerald",
+      "device_arn": "arn:aws:braket:eu-north-1::device/qpu/iqm/Emerald",
+      "region": "eu-north-1",
+      "modality": "superconducting_transmon",
+      "circuit": "qft_4q_roundtrip.fyn",
+      "num_clbits": 4,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[4] q;\nbit[4] c;\n// Prepare |0101>\nx q[1];\nx q[3];\n// Forward 4-qubit QFT\nh q[0];\nphaseshift(1.5707963267948966) q[0];\ncnot q[1], q[0];\nphaseshift(-0.7853981633974483) q[0];\ncnot q[1], q[0];\nphaseshift(0.7853981633974483) q[1];\ncnot q[2], q[0];\nphaseshift(-0.39269908169872414) q[0];\ncnot q[2], q[0];\ncnot q[3], q[0];\nphaseshift(-0.19634954084936207) q[0];\ncnot q[3], q[0];\nh q[1];\ncnot q[2], q[1];\nphaseshift(-0.7853981633974483) q[1];\ncnot q[2], q[1];\ncnot q[3], q[1];\nphaseshift(-0.39269908169872414) q[1];\ncnot q[3], q[1];\nh q[2];\ncnot q[3], q[2];\nphaseshift(-0.7853981633974483) q[2];\ncnot q[3], q[2];\nh q[3];\n// Inverse 4-qubit QFT\nh q[3];\ncnot q[3], q[2];\nphaseshift(0.7853981633974483) q[2];\ncnot q[3], q[2];\nh q[2];\ncnot q[3], q[1];\nphaseshift(0.39269908169872414) q[1];\ncnot q[3], q[1];\ncnot q[2], q[1];\nphaseshift(0.7853981633974483) q[1];\ncnot q[2], q[1];\nh q[1];\ncnot q[3], q[0];\nphaseshift(0.19634954084936207) q[0];\ncnot q[3], q[0];\ncnot q[2], q[0];\nphaseshift(0.39269908169872414) q[0];\ncnot q[2], q[0];\nphaseshift(-0.7853981633974483) q[1];\ncnot q[1], q[0];\nphaseshift(0.7853981633974483) q[0];\ncnot q[1], q[0];\nphaseshift(-1.5707963267948966) q[0];\nh q[0];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "iqm_emerald",
+      "chip_id": "iqm_emerald",
+      "device_arn": "arn:aws:braket:eu-north-1::device/qpu/iqm/Emerald",
+      "region": "eu-north-1",
+      "modality": "superconducting_transmon",
+      "circuit": "tfim_4q_trotter.fyn",
+      "num_clbits": 4,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[4] q;\nbit[4] c;\nh q[0];\nh q[1];\nh q[2];\nh q[3];\n// Trotter step 1\ncnot q[0], q[1];\nrz(0.7) q[1];\ncnot q[0], q[1];\ncnot q[1], q[2];\nrz(0.7) q[2];\ncnot q[1], q[2];\ncnot q[2], q[3];\nrz(0.7) q[3];\ncnot q[2], q[3];\nrx(0.5) q[0];\nrx(0.5) q[1];\nrx(0.5) q[2];\nrx(0.5) q[3];\n// Trotter step 2\ncnot q[0], q[1];\nrz(0.7) q[1];\ncnot q[0], q[1];\ncnot q[1], q[2];\nrz(0.7) q[2];\ncnot q[1], q[2];\ncnot q[2], q[3];\nrz(0.7) q[3];\ncnot q[2], q[3];\nrx(0.5) q[0];\nrx(0.5) q[1];\nrx(0.5) q[2];\nrx(0.5) q[3];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "iqm_emerald",
+      "chip_id": "iqm_emerald",
+      "device_arn": "arn:aws:braket:eu-north-1::device/qpu/iqm/Emerald",
+      "region": "eu-north-1",
+      "modality": "superconducting_transmon",
+      "circuit": "bv_5q_s1011.fyn",
+      "num_clbits": 4,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[5] q;\nbit[4] c;\nx q[4];\nh q[4];\nh q[0];\nh q[1];\nh q[2];\nh q[3];\ncnot q[0], q[4];\ncnot q[2], q[4];\ncnot q[3], q[4];\nh q[0];\nh q[1];\nh q[2];\nh q[3];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "iqm_emerald",
+      "chip_id": "iqm_emerald",
+      "device_arn": "arn:aws:braket:eu-north-1::device/qpu/iqm/Emerald",
+      "region": "eu-north-1",
+      "modality": "superconducting_transmon",
+      "circuit": "complex_teleported_grover_6q.fyn",
+      "num_clbits": 6,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[6] q;\nbit[6] c;\n// Prepare initial superposition + Bell pair on q[1], q[2]\nh q[0];\nh q[3];\nh q[4];\nh q[1];\ncnot q[1], q[2];\n// Quantum state teleportation q[0] -> q[2] (deferred measurement form)\ncnot q[0], q[1];\nh q[0];\ncnot q[1], q[2];\ncz q[0], q[2];\n// 3-qubit Grover on (q[2], q[3], q[4]) for |101>\nx q[3];\nh q[4];\nccnot q[2], q[3], q[4];\nh q[4];\nx q[3];\nh q[2];\nh q[3];\nh q[4];\nx q[2];\nx q[3];\nx q[4];\nh q[4];\nccnot q[2], q[3], q[4];\nh q[4];\nx q[2];\nx q[3];\nx q[4];\nh q[2];\nh q[3];\nh q[4];\n// Auxiliary Bell pair + uncompute on q[5]\ncnot q[2], q[5];\ncnot q[2], q[5];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\nc[4] = measure q[4];\nc[5] = measure q[5];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "iqm_emerald",
+      "chip_id": "iqm_emerald",
+      "device_arn": "arn:aws:braket:eu-north-1::device/qpu/iqm/Emerald",
+      "region": "eu-north-1",
+      "modality": "superconducting_transmon",
+      "circuit": "ghz_8q.fyn",
+      "num_clbits": 8,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[8] q;\nbit[8] c;\nh q[0];\ncnot q[0], q[4];\ncnot q[0], q[2];\ncnot q[4], q[6];\ncnot q[0], q[1];\ncnot q[2], q[3];\ncnot q[4], q[5];\ncnot q[6], q[7];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\nc[4] = measure q[4];\nc[5] = measure q[5];\nc[6] = measure q[6];\nc[7] = measure q[7];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "ionq_forte_1",
+      "chip_id": "ionq_forte_enterprise",
+      "device_arn": "arn:aws:braket:us-east-1::device/qpu/ionq/Forte-1",
+      "region": "us-east-1",
+      "modality": "trapped_ion",
+      "circuit": "bell_2q.fyn",
+      "num_clbits": 2,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[2] q;\nbit[2] c;\nh q[0];\ncnot q[0], q[1];\nc[0] = measure q[0];\nc[1] = measure q[1];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "ionq_forte_1",
+      "chip_id": "ionq_forte_enterprise",
+      "device_arn": "arn:aws:braket:us-east-1::device/qpu/ionq/Forte-1",
+      "region": "us-east-1",
+      "modality": "trapped_ion",
+      "circuit": "grover_3q_101.fyn",
+      "num_clbits": 3,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[3] q;\nbit[3] c;\nh q[0];\nh q[1];\nh q[2];\n// Phase oracle for |101>\nx q[1];\nh q[2];\nccnot q[0], q[1], q[2];\nh q[2];\nx q[1];\n// Grover diffusion operator\nh q[0];\nh q[1];\nh q[2];\nx q[0];\nx q[1];\nx q[2];\nh q[2];\nccnot q[0], q[1], q[2];\nh q[2];\nx q[0];\nx q[1];\nx q[2];\nh q[0];\nh q[1];\nh q[2];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "ionq_forte_1",
+      "chip_id": "ionq_forte_enterprise",
+      "device_arn": "arn:aws:braket:us-east-1::device/qpu/ionq/Forte-1",
+      "region": "us-east-1",
+      "modality": "trapped_ion",
+      "circuit": "qft_4q_roundtrip.fyn",
+      "num_clbits": 4,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[4] q;\nbit[4] c;\n// Prepare |0101>\nx q[1];\nx q[3];\n// Forward 4-qubit QFT\nh q[0];\nphaseshift(1.5707963267948966) q[0];\ncnot q[1], q[0];\nphaseshift(-0.7853981633974483) q[0];\ncnot q[1], q[0];\nphaseshift(0.7853981633974483) q[1];\ncnot q[2], q[0];\nphaseshift(-0.39269908169872414) q[0];\ncnot q[2], q[0];\ncnot q[3], q[0];\nphaseshift(-0.19634954084936207) q[0];\ncnot q[3], q[0];\nh q[1];\ncnot q[2], q[1];\nphaseshift(-0.7853981633974483) q[1];\ncnot q[2], q[1];\ncnot q[3], q[1];\nphaseshift(-0.39269908169872414) q[1];\ncnot q[3], q[1];\nh q[2];\ncnot q[3], q[2];\nphaseshift(-0.7853981633974483) q[2];\ncnot q[3], q[2];\nh q[3];\n// Inverse 4-qubit QFT\nh q[3];\ncnot q[3], q[2];\nphaseshift(0.7853981633974483) q[2];\ncnot q[3], q[2];\nh q[2];\ncnot q[3], q[1];\nphaseshift(0.39269908169872414) q[1];\ncnot q[3], q[1];\ncnot q[2], q[1];\nphaseshift(0.7853981633974483) q[1];\ncnot q[2], q[1];\nh q[1];\ncnot q[3], q[0];\nphaseshift(0.19634954084936207) q[0];\ncnot q[3], q[0];\ncnot q[2], q[0];\nphaseshift(0.39269908169872414) q[0];\ncnot q[2], q[0];\nphaseshift(-0.7853981633974483) q[1];\ncnot q[1], q[0];\nphaseshift(0.7853981633974483) q[0];\ncnot q[1], q[0];\nphaseshift(-1.5707963267948966) q[0];\nh q[0];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "ionq_forte_1",
+      "chip_id": "ionq_forte_enterprise",
+      "device_arn": "arn:aws:braket:us-east-1::device/qpu/ionq/Forte-1",
+      "region": "us-east-1",
+      "modality": "trapped_ion",
+      "circuit": "tfim_4q_trotter.fyn",
+      "num_clbits": 4,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[4] q;\nbit[4] c;\nh q[0];\nh q[1];\nh q[2];\nh q[3];\n// Trotter step 1\ncnot q[0], q[1];\nrz(0.7) q[1];\ncnot q[0], q[1];\ncnot q[1], q[2];\nrz(0.7) q[2];\ncnot q[1], q[2];\ncnot q[2], q[3];\nrz(0.7) q[3];\ncnot q[2], q[3];\nrx(0.5) q[0];\nrx(0.5) q[1];\nrx(0.5) q[2];\nrx(0.5) q[3];\n// Trotter step 2\ncnot q[0], q[1];\nrz(0.7) q[1];\ncnot q[0], q[1];\ncnot q[1], q[2];\nrz(0.7) q[2];\ncnot q[1], q[2];\ncnot q[2], q[3];\nrz(0.7) q[3];\ncnot q[2], q[3];\nrx(0.5) q[0];\nrx(0.5) q[1];\nrx(0.5) q[2];\nrx(0.5) q[3];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "ionq_forte_1",
+      "chip_id": "ionq_forte_enterprise",
+      "device_arn": "arn:aws:braket:us-east-1::device/qpu/ionq/Forte-1",
+      "region": "us-east-1",
+      "modality": "trapped_ion",
+      "circuit": "bv_5q_s1011.fyn",
+      "num_clbits": 4,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[5] q;\nbit[4] c;\nx q[4];\nh q[4];\nh q[0];\nh q[1];\nh q[2];\nh q[3];\ncnot q[0], q[4];\ncnot q[2], q[4];\ncnot q[3], q[4];\nh q[0];\nh q[1];\nh q[2];\nh q[3];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "ionq_forte_1",
+      "chip_id": "ionq_forte_enterprise",
+      "device_arn": "arn:aws:braket:us-east-1::device/qpu/ionq/Forte-1",
+      "region": "us-east-1",
+      "modality": "trapped_ion",
+      "circuit": "complex_teleported_grover_6q.fyn",
+      "num_clbits": 6,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[6] q;\nbit[6] c;\n// Prepare initial superposition + Bell pair on q[1], q[2]\nh q[0];\nh q[3];\nh q[4];\nh q[1];\ncnot q[1], q[2];\n// Quantum state teleportation q[0] -> q[2] (deferred measurement form)\ncnot q[0], q[1];\nh q[0];\ncnot q[1], q[2];\ncz q[0], q[2];\n// 3-qubit Grover on (q[2], q[3], q[4]) for |101>\nx q[3];\nh q[4];\nccnot q[2], q[3], q[4];\nh q[4];\nx q[3];\nh q[2];\nh q[3];\nh q[4];\nx q[2];\nx q[3];\nx q[4];\nh q[4];\nccnot q[2], q[3], q[4];\nh q[4];\nx q[2];\nx q[3];\nx q[4];\nh q[2];\nh q[3];\nh q[4];\n// Auxiliary Bell pair + uncompute on q[5]\ncnot q[2], q[5];\ncnot q[2], q[5];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\nc[4] = measure q[4];\nc[5] = measure q[5];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "ionq_forte_1",
+      "chip_id": "ionq_forte_enterprise",
+      "device_arn": "arn:aws:braket:us-east-1::device/qpu/ionq/Forte-1",
+      "region": "us-east-1",
+      "modality": "trapped_ion",
+      "circuit": "ghz_8q.fyn",
+      "num_clbits": 8,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[8] q;\nbit[8] c;\nh q[0];\ncnot q[0], q[4];\ncnot q[0], q[2];\ncnot q[4], q[6];\ncnot q[0], q[1];\ncnot q[2], q[3];\ncnot q[4], q[5];\ncnot q[6], q[7];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\nc[4] = measure q[4];\nc[5] = measure q[5];\nc[6] = measure q[6];\nc[7] = measure q[7];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "ionq_forte_enterprise_1",
+      "chip_id": "ionq_forte_enterprise",
+      "device_arn": "arn:aws:braket:us-east-1::device/qpu/ionq/Forte-Enterprise-1",
+      "region": "us-east-1",
+      "modality": "trapped_ion",
+      "circuit": "bell_2q.fyn",
+      "num_clbits": 2,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[2] q;\nbit[2] c;\nh q[0];\ncnot q[0], q[1];\nc[0] = measure q[0];\nc[1] = measure q[1];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "ionq_forte_enterprise_1",
+      "chip_id": "ionq_forte_enterprise",
+      "device_arn": "arn:aws:braket:us-east-1::device/qpu/ionq/Forte-Enterprise-1",
+      "region": "us-east-1",
+      "modality": "trapped_ion",
+      "circuit": "grover_3q_101.fyn",
+      "num_clbits": 3,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[3] q;\nbit[3] c;\nh q[0];\nh q[1];\nh q[2];\n// Phase oracle for |101>\nx q[1];\nh q[2];\nccnot q[0], q[1], q[2];\nh q[2];\nx q[1];\n// Grover diffusion operator\nh q[0];\nh q[1];\nh q[2];\nx q[0];\nx q[1];\nx q[2];\nh q[2];\nccnot q[0], q[1], q[2];\nh q[2];\nx q[0];\nx q[1];\nx q[2];\nh q[0];\nh q[1];\nh q[2];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "ionq_forte_enterprise_1",
+      "chip_id": "ionq_forte_enterprise",
+      "device_arn": "arn:aws:braket:us-east-1::device/qpu/ionq/Forte-Enterprise-1",
+      "region": "us-east-1",
+      "modality": "trapped_ion",
+      "circuit": "qft_4q_roundtrip.fyn",
+      "num_clbits": 4,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[4] q;\nbit[4] c;\n// Prepare |0101>\nx q[1];\nx q[3];\n// Forward 4-qubit QFT\nh q[0];\nphaseshift(1.5707963267948966) q[0];\ncnot q[1], q[0];\nphaseshift(-0.7853981633974483) q[0];\ncnot q[1], q[0];\nphaseshift(0.7853981633974483) q[1];\ncnot q[2], q[0];\nphaseshift(-0.39269908169872414) q[0];\ncnot q[2], q[0];\ncnot q[3], q[0];\nphaseshift(-0.19634954084936207) q[0];\ncnot q[3], q[0];\nh q[1];\ncnot q[2], q[1];\nphaseshift(-0.7853981633974483) q[1];\ncnot q[2], q[1];\ncnot q[3], q[1];\nphaseshift(-0.39269908169872414) q[1];\ncnot q[3], q[1];\nh q[2];\ncnot q[3], q[2];\nphaseshift(-0.7853981633974483) q[2];\ncnot q[3], q[2];\nh q[3];\n// Inverse 4-qubit QFT\nh q[3];\ncnot q[3], q[2];\nphaseshift(0.7853981633974483) q[2];\ncnot q[3], q[2];\nh q[2];\ncnot q[3], q[1];\nphaseshift(0.39269908169872414) q[1];\ncnot q[3], q[1];\ncnot q[2], q[1];\nphaseshift(0.7853981633974483) q[1];\ncnot q[2], q[1];\nh q[1];\ncnot q[3], q[0];\nphaseshift(0.19634954084936207) q[0];\ncnot q[3], q[0];\ncnot q[2], q[0];\nphaseshift(0.39269908169872414) q[0];\ncnot q[2], q[0];\nphaseshift(-0.7853981633974483) q[1];\ncnot q[1], q[0];\nphaseshift(0.7853981633974483) q[0];\ncnot q[1], q[0];\nphaseshift(-1.5707963267948966) q[0];\nh q[0];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "ionq_forte_enterprise_1",
+      "chip_id": "ionq_forte_enterprise",
+      "device_arn": "arn:aws:braket:us-east-1::device/qpu/ionq/Forte-Enterprise-1",
+      "region": "us-east-1",
+      "modality": "trapped_ion",
+      "circuit": "tfim_4q_trotter.fyn",
+      "num_clbits": 4,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[4] q;\nbit[4] c;\nh q[0];\nh q[1];\nh q[2];\nh q[3];\n// Trotter step 1\ncnot q[0], q[1];\nrz(0.7) q[1];\ncnot q[0], q[1];\ncnot q[1], q[2];\nrz(0.7) q[2];\ncnot q[1], q[2];\ncnot q[2], q[3];\nrz(0.7) q[3];\ncnot q[2], q[3];\nrx(0.5) q[0];\nrx(0.5) q[1];\nrx(0.5) q[2];\nrx(0.5) q[3];\n// Trotter step 2\ncnot q[0], q[1];\nrz(0.7) q[1];\ncnot q[0], q[1];\ncnot q[1], q[2];\nrz(0.7) q[2];\ncnot q[1], q[2];\ncnot q[2], q[3];\nrz(0.7) q[3];\ncnot q[2], q[3];\nrx(0.5) q[0];\nrx(0.5) q[1];\nrx(0.5) q[2];\nrx(0.5) q[3];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "ionq_forte_enterprise_1",
+      "chip_id": "ionq_forte_enterprise",
+      "device_arn": "arn:aws:braket:us-east-1::device/qpu/ionq/Forte-Enterprise-1",
+      "region": "us-east-1",
+      "modality": "trapped_ion",
+      "circuit": "bv_5q_s1011.fyn",
+      "num_clbits": 4,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[5] q;\nbit[4] c;\nx q[4];\nh q[4];\nh q[0];\nh q[1];\nh q[2];\nh q[3];\ncnot q[0], q[4];\ncnot q[2], q[4];\ncnot q[3], q[4];\nh q[0];\nh q[1];\nh q[2];\nh q[3];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "ionq_forte_enterprise_1",
+      "chip_id": "ionq_forte_enterprise",
+      "device_arn": "arn:aws:braket:us-east-1::device/qpu/ionq/Forte-Enterprise-1",
+      "region": "us-east-1",
+      "modality": "trapped_ion",
+      "circuit": "complex_teleported_grover_6q.fyn",
+      "num_clbits": 6,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[6] q;\nbit[6] c;\n// Prepare initial superposition + Bell pair on q[1], q[2]\nh q[0];\nh q[3];\nh q[4];\nh q[1];\ncnot q[1], q[2];\n// Quantum state teleportation q[0] -> q[2] (deferred measurement form)\ncnot q[0], q[1];\nh q[0];\ncnot q[1], q[2];\ncz q[0], q[2];\n// 3-qubit Grover on (q[2], q[3], q[4]) for |101>\nx q[3];\nh q[4];\nccnot q[2], q[3], q[4];\nh q[4];\nx q[3];\nh q[2];\nh q[3];\nh q[4];\nx q[2];\nx q[3];\nx q[4];\nh q[4];\nccnot q[2], q[3], q[4];\nh q[4];\nx q[2];\nx q[3];\nx q[4];\nh q[2];\nh q[3];\nh q[4];\n// Auxiliary Bell pair + uncompute on q[5]\ncnot q[2], q[5];\ncnot q[2], q[5];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\nc[4] = measure q[4];\nc[5] = measure q[5];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "ionq_forte_enterprise_1",
+      "chip_id": "ionq_forte_enterprise",
+      "device_arn": "arn:aws:braket:us-east-1::device/qpu/ionq/Forte-Enterprise-1",
+      "region": "us-east-1",
+      "modality": "trapped_ion",
+      "circuit": "ghz_8q.fyn",
+      "num_clbits": 8,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[8] q;\nbit[8] c;\nh q[0];\ncnot q[0], q[4];\ncnot q[0], q[2];\ncnot q[4], q[6];\ncnot q[0], q[1];\ncnot q[2], q[3];\ncnot q[4], q[5];\ncnot q[6], q[7];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\nc[4] = measure q[4];\nc[5] = measure q[5];\nc[6] = measure q[6];\nc[7] = measure q[7];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "aqt_ibex_q1",
+      "chip_id": "aqt_ibex_q1",
+      "device_arn": "arn:aws:braket:eu-north-1::device/qpu/aqt/Ibex-Q1",
+      "region": "eu-north-1",
+      "modality": "trapped_ion",
+      "circuit": "bell_2q.fyn",
+      "num_clbits": 2,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[2] q;\nbit[2] c;\nh q[0];\ncnot q[0], q[1];\nc[0] = measure q[0];\nc[1] = measure q[1];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "aqt_ibex_q1",
+      "chip_id": "aqt_ibex_q1",
+      "device_arn": "arn:aws:braket:eu-north-1::device/qpu/aqt/Ibex-Q1",
+      "region": "eu-north-1",
+      "modality": "trapped_ion",
+      "circuit": "grover_3q_101.fyn",
+      "num_clbits": 3,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[3] q;\nbit[3] c;\nh q[0];\nh q[1];\nh q[2];\n// Phase oracle for |101>\nx q[1];\nh q[2];\nccnot q[0], q[1], q[2];\nh q[2];\nx q[1];\n// Grover diffusion operator\nh q[0];\nh q[1];\nh q[2];\nx q[0];\nx q[1];\nx q[2];\nh q[2];\nccnot q[0], q[1], q[2];\nh q[2];\nx q[0];\nx q[1];\nx q[2];\nh q[0];\nh q[1];\nh q[2];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "aqt_ibex_q1",
+      "chip_id": "aqt_ibex_q1",
+      "device_arn": "arn:aws:braket:eu-north-1::device/qpu/aqt/Ibex-Q1",
+      "region": "eu-north-1",
+      "modality": "trapped_ion",
+      "circuit": "qft_4q_roundtrip.fyn",
+      "num_clbits": 4,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[4] q;\nbit[4] c;\n// Prepare |0101>\nx q[1];\nx q[3];\n// Forward 4-qubit QFT\nh q[0];\nphaseshift(1.5707963267948966) q[0];\ncnot q[1], q[0];\nphaseshift(-0.7853981633974483) q[0];\ncnot q[1], q[0];\nphaseshift(0.7853981633974483) q[1];\ncnot q[2], q[0];\nphaseshift(-0.39269908169872414) q[0];\ncnot q[2], q[0];\ncnot q[3], q[0];\nphaseshift(-0.19634954084936207) q[0];\ncnot q[3], q[0];\nh q[1];\ncnot q[2], q[1];\nphaseshift(-0.7853981633974483) q[1];\ncnot q[2], q[1];\ncnot q[3], q[1];\nphaseshift(-0.39269908169872414) q[1];\ncnot q[3], q[1];\nh q[2];\ncnot q[3], q[2];\nphaseshift(-0.7853981633974483) q[2];\ncnot q[3], q[2];\nh q[3];\n// Inverse 4-qubit QFT\nh q[3];\ncnot q[3], q[2];\nphaseshift(0.7853981633974483) q[2];\ncnot q[3], q[2];\nh q[2];\ncnot q[3], q[1];\nphaseshift(0.39269908169872414) q[1];\ncnot q[3], q[1];\ncnot q[2], q[1];\nphaseshift(0.7853981633974483) q[1];\ncnot q[2], q[1];\nh q[1];\ncnot q[3], q[0];\nphaseshift(0.19634954084936207) q[0];\ncnot q[3], q[0];\ncnot q[2], q[0];\nphaseshift(0.39269908169872414) q[0];\ncnot q[2], q[0];\nphaseshift(-0.7853981633974483) q[1];\ncnot q[1], q[0];\nphaseshift(0.7853981633974483) q[0];\ncnot q[1], q[0];\nphaseshift(-1.5707963267948966) q[0];\nh q[0];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "aqt_ibex_q1",
+      "chip_id": "aqt_ibex_q1",
+      "device_arn": "arn:aws:braket:eu-north-1::device/qpu/aqt/Ibex-Q1",
+      "region": "eu-north-1",
+      "modality": "trapped_ion",
+      "circuit": "tfim_4q_trotter.fyn",
+      "num_clbits": 4,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[4] q;\nbit[4] c;\nh q[0];\nh q[1];\nh q[2];\nh q[3];\n// Trotter step 1\ncnot q[0], q[1];\nrz(0.7) q[1];\ncnot q[0], q[1];\ncnot q[1], q[2];\nrz(0.7) q[2];\ncnot q[1], q[2];\ncnot q[2], q[3];\nrz(0.7) q[3];\ncnot q[2], q[3];\nrx(0.5) q[0];\nrx(0.5) q[1];\nrx(0.5) q[2];\nrx(0.5) q[3];\n// Trotter step 2\ncnot q[0], q[1];\nrz(0.7) q[1];\ncnot q[0], q[1];\ncnot q[1], q[2];\nrz(0.7) q[2];\ncnot q[1], q[2];\ncnot q[2], q[3];\nrz(0.7) q[3];\ncnot q[2], q[3];\nrx(0.5) q[0];\nrx(0.5) q[1];\nrx(0.5) q[2];\nrx(0.5) q[3];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "aqt_ibex_q1",
+      "chip_id": "aqt_ibex_q1",
+      "device_arn": "arn:aws:braket:eu-north-1::device/qpu/aqt/Ibex-Q1",
+      "region": "eu-north-1",
+      "modality": "trapped_ion",
+      "circuit": "bv_5q_s1011.fyn",
+      "num_clbits": 4,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[5] q;\nbit[4] c;\nx q[4];\nh q[4];\nh q[0];\nh q[1];\nh q[2];\nh q[3];\ncnot q[0], q[4];\ncnot q[2], q[4];\ncnot q[3], q[4];\nh q[0];\nh q[1];\nh q[2];\nh q[3];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "aqt_ibex_q1",
+      "chip_id": "aqt_ibex_q1",
+      "device_arn": "arn:aws:braket:eu-north-1::device/qpu/aqt/Ibex-Q1",
+      "region": "eu-north-1",
+      "modality": "trapped_ion",
+      "circuit": "complex_teleported_grover_6q.fyn",
+      "num_clbits": 6,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[6] q;\nbit[6] c;\n// Prepare initial superposition + Bell pair on q[1], q[2]\nh q[0];\nh q[3];\nh q[4];\nh q[1];\ncnot q[1], q[2];\n// Quantum state teleportation q[0] -> q[2] (deferred measurement form)\ncnot q[0], q[1];\nh q[0];\ncnot q[1], q[2];\ncz q[0], q[2];\n// 3-qubit Grover on (q[2], q[3], q[4]) for |101>\nx q[3];\nh q[4];\nccnot q[2], q[3], q[4];\nh q[4];\nx q[3];\nh q[2];\nh q[3];\nh q[4];\nx q[2];\nx q[3];\nx q[4];\nh q[4];\nccnot q[2], q[3], q[4];\nh q[4];\nx q[2];\nx q[3];\nx q[4];\nh q[2];\nh q[3];\nh q[4];\n// Auxiliary Bell pair + uncompute on q[5]\ncnot q[2], q[5];\ncnot q[2], q[5];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\nc[4] = measure q[4];\nc[5] = measure q[5];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "aqt_ibex_q1",
+      "chip_id": "aqt_ibex_q1",
+      "device_arn": "arn:aws:braket:eu-north-1::device/qpu/aqt/Ibex-Q1",
+      "region": "eu-north-1",
+      "modality": "trapped_ion",
+      "circuit": "ghz_8q.fyn",
+      "num_clbits": 8,
+      "dialect": "braket.ir.openqasm.program (non-verbatim SDK)",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.openqasm.program",
+          "version": "1"
+        },
+        "source": "OPENQASM 3.0;\nqubit[8] q;\nbit[8] c;\nh q[0];\ncnot q[0], q[4];\ncnot q[0], q[2];\ncnot q[4], q[6];\ncnot q[0], q[1];\ncnot q[2], q[3];\ncnot q[4], q[5];\ncnot q[6], q[7];\nc[0] = measure q[0];\nc[1] = measure q[1];\nc[2] = measure q[2];\nc[3] = measure q[3];\nc[4] = measure q[4];\nc[5] = measure q[5];\nc[6] = measure q[6];\nc[7] = measure q[7];\n",
+        "inputs": {}
+      }
+    },
+    {
+      "target_id": "quera_aquila",
+      "chip_id": "quera_aquila",
+      "device_arn": "arn:aws:braket:us-east-1::device/qpu/quera/Aquila",
+      "region": "us-east-1",
+      "modality": "neutral_atom",
+      "circuit": "bell_2q.fyn",
+      "num_clbits": 2,
+      "dialect": "braket.ir.ahs.program",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.ahs.program",
+          "version": "1"
+        },
+        "setup": {
+          "ahs_register": {
+            "sites": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                6.1e-06,
+                0.0
+              ]
+            ],
+            "filling": [
+              1,
+              1
+            ]
+          }
+        },
+        "hamiltonian": {
+          "drivingFields": [
+            {
+              "amplitude": {
+                "time_series": {
+                  "values": [
+                    0.0,
+                    15800000.0,
+                    15800000.0,
+                    0.0
+                  ],
+                  "times": [
+                    0.0,
+                    1e-06,
+                    3e-06,
+                    4e-06
+                  ]
+                },
+                "pattern": "uniform"
+              },
+              "phase": {
+                "time_series": {
+                  "values": [
+                    0.0,
+                    0.0
+                  ],
+                  "times": [
+                    0.0,
+                    4e-06
+                  ]
+                },
+                "pattern": "uniform"
+              },
+              "detuning": {
+                "time_series": {
+                  "values": [
+                    -30000000.0,
+                    -30000000.0,
+                    30000000.0,
+                    30000000.0
+                  ],
+                  "times": [
+                    0.0,
+                    1e-06,
+                    3e-06,
+                    4e-06
+                  ]
+                },
+                "pattern": "uniform"
+              }
+            }
+          ],
+          "localDetuning": []
+        }
+      }
+    },
+    {
+      "target_id": "quera_aquila",
+      "chip_id": "quera_aquila",
+      "device_arn": "arn:aws:braket:us-east-1::device/qpu/quera/Aquila",
+      "region": "us-east-1",
+      "modality": "neutral_atom",
+      "circuit": "grover_3q_101.fyn",
+      "num_clbits": 3,
+      "dialect": "braket.ir.ahs.program",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.ahs.program",
+          "version": "1"
+        },
+        "setup": {
+          "ahs_register": {
+            "sites": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                6.1e-06,
+                0.0
+              ],
+              [
+                1.22e-05,
+                0.0
+              ]
+            ],
+            "filling": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "hamiltonian": {
+          "drivingFields": [
+            {
+              "amplitude": {
+                "time_series": {
+                  "values": [
+                    0.0,
+                    15800000.0,
+                    15800000.0,
+                    0.0
+                  ],
+                  "times": [
+                    0.0,
+                    1e-06,
+                    3e-06,
+                    4e-06
+                  ]
+                },
+                "pattern": "uniform"
+              },
+              "phase": {
+                "time_series": {
+                  "values": [
+                    0.0,
+                    0.0
+                  ],
+                  "times": [
+                    0.0,
+                    4e-06
+                  ]
+                },
+                "pattern": "uniform"
+              },
+              "detuning": {
+                "time_series": {
+                  "values": [
+                    -30000000.0,
+                    -30000000.0,
+                    30000000.0,
+                    30000000.0
+                  ],
+                  "times": [
+                    0.0,
+                    1e-06,
+                    3e-06,
+                    4e-06
+                  ]
+                },
+                "pattern": "uniform"
+              }
+            }
+          ],
+          "localDetuning": []
+        }
+      }
+    },
+    {
+      "target_id": "quera_aquila",
+      "chip_id": "quera_aquila",
+      "device_arn": "arn:aws:braket:us-east-1::device/qpu/quera/Aquila",
+      "region": "us-east-1",
+      "modality": "neutral_atom",
+      "circuit": "qft_4q_roundtrip.fyn",
+      "num_clbits": 4,
+      "dialect": "braket.ir.ahs.program",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.ahs.program",
+          "version": "1"
+        },
+        "setup": {
+          "ahs_register": {
+            "sites": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                6.1e-06,
+                0.0
+              ],
+              [
+                1.22e-05,
+                0.0
+              ],
+              [
+                1.83e-05,
+                0.0
+              ]
+            ],
+            "filling": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "hamiltonian": {
+          "drivingFields": [
+            {
+              "amplitude": {
+                "time_series": {
+                  "values": [
+                    0.0,
+                    15800000.0,
+                    15800000.0,
+                    0.0
+                  ],
+                  "times": [
+                    0.0,
+                    1e-06,
+                    3e-06,
+                    4e-06
+                  ]
+                },
+                "pattern": "uniform"
+              },
+              "phase": {
+                "time_series": {
+                  "values": [
+                    0.0,
+                    0.0
+                  ],
+                  "times": [
+                    0.0,
+                    4e-06
+                  ]
+                },
+                "pattern": "uniform"
+              },
+              "detuning": {
+                "time_series": {
+                  "values": [
+                    -30000000.0,
+                    -30000000.0,
+                    30000000.0,
+                    30000000.0
+                  ],
+                  "times": [
+                    0.0,
+                    1e-06,
+                    3e-06,
+                    4e-06
+                  ]
+                },
+                "pattern": "uniform"
+              }
+            }
+          ],
+          "localDetuning": []
+        }
+      }
+    },
+    {
+      "target_id": "quera_aquila",
+      "chip_id": "quera_aquila",
+      "device_arn": "arn:aws:braket:us-east-1::device/qpu/quera/Aquila",
+      "region": "us-east-1",
+      "modality": "neutral_atom",
+      "circuit": "tfim_4q_trotter.fyn",
+      "num_clbits": 4,
+      "dialect": "braket.ir.ahs.program",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.ahs.program",
+          "version": "1"
+        },
+        "setup": {
+          "ahs_register": {
+            "sites": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                6.1e-06,
+                0.0
+              ],
+              [
+                1.22e-05,
+                0.0
+              ],
+              [
+                1.83e-05,
+                0.0
+              ]
+            ],
+            "filling": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "hamiltonian": {
+          "drivingFields": [
+            {
+              "amplitude": {
+                "time_series": {
+                  "values": [
+                    0.0,
+                    15800000.0,
+                    15800000.0,
+                    0.0
+                  ],
+                  "times": [
+                    0.0,
+                    1e-06,
+                    3e-06,
+                    4e-06
+                  ]
+                },
+                "pattern": "uniform"
+              },
+              "phase": {
+                "time_series": {
+                  "values": [
+                    0.0,
+                    0.0
+                  ],
+                  "times": [
+                    0.0,
+                    4e-06
+                  ]
+                },
+                "pattern": "uniform"
+              },
+              "detuning": {
+                "time_series": {
+                  "values": [
+                    -30000000.0,
+                    -30000000.0,
+                    30000000.0,
+                    30000000.0
+                  ],
+                  "times": [
+                    0.0,
+                    1e-06,
+                    3e-06,
+                    4e-06
+                  ]
+                },
+                "pattern": "uniform"
+              }
+            }
+          ],
+          "localDetuning": []
+        }
+      }
+    },
+    {
+      "target_id": "quera_aquila",
+      "chip_id": "quera_aquila",
+      "device_arn": "arn:aws:braket:us-east-1::device/qpu/quera/Aquila",
+      "region": "us-east-1",
+      "modality": "neutral_atom",
+      "circuit": "bv_5q_s1011.fyn",
+      "num_clbits": 4,
+      "dialect": "braket.ir.ahs.program",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.ahs.program",
+          "version": "1"
+        },
+        "setup": {
+          "ahs_register": {
+            "sites": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                6.1e-06,
+                0.0
+              ],
+              [
+                1.22e-05,
+                0.0
+              ],
+              [
+                1.83e-05,
+                0.0
+              ],
+              [
+                2.44e-05,
+                0.0
+              ]
+            ],
+            "filling": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "hamiltonian": {
+          "drivingFields": [
+            {
+              "amplitude": {
+                "time_series": {
+                  "values": [
+                    0.0,
+                    15800000.0,
+                    15800000.0,
+                    0.0
+                  ],
+                  "times": [
+                    0.0,
+                    1e-06,
+                    3e-06,
+                    4e-06
+                  ]
+                },
+                "pattern": "uniform"
+              },
+              "phase": {
+                "time_series": {
+                  "values": [
+                    0.0,
+                    0.0
+                  ],
+                  "times": [
+                    0.0,
+                    4e-06
+                  ]
+                },
+                "pattern": "uniform"
+              },
+              "detuning": {
+                "time_series": {
+                  "values": [
+                    -30000000.0,
+                    -30000000.0,
+                    30000000.0,
+                    30000000.0
+                  ],
+                  "times": [
+                    0.0,
+                    1e-06,
+                    3e-06,
+                    4e-06
+                  ]
+                },
+                "pattern": "uniform"
+              }
+            }
+          ],
+          "localDetuning": []
+        }
+      }
+    },
+    {
+      "target_id": "quera_aquila",
+      "chip_id": "quera_aquila",
+      "device_arn": "arn:aws:braket:us-east-1::device/qpu/quera/Aquila",
+      "region": "us-east-1",
+      "modality": "neutral_atom",
+      "circuit": "complex_teleported_grover_6q.fyn",
+      "num_clbits": 6,
+      "dialect": "braket.ir.ahs.program",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.ahs.program",
+          "version": "1"
+        },
+        "setup": {
+          "ahs_register": {
+            "sites": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                6.1e-06,
+                0.0
+              ],
+              [
+                1.22e-05,
+                0.0
+              ],
+              [
+                1.83e-05,
+                0.0
+              ],
+              [
+                2.44e-05,
+                0.0
+              ],
+              [
+                3.05e-05,
+                0.0
+              ]
+            ],
+            "filling": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "hamiltonian": {
+          "drivingFields": [
+            {
+              "amplitude": {
+                "time_series": {
+                  "values": [
+                    0.0,
+                    15800000.0,
+                    15800000.0,
+                    0.0
+                  ],
+                  "times": [
+                    0.0,
+                    1e-06,
+                    3e-06,
+                    4e-06
+                  ]
+                },
+                "pattern": "uniform"
+              },
+              "phase": {
+                "time_series": {
+                  "values": [
+                    0.0,
+                    0.0
+                  ],
+                  "times": [
+                    0.0,
+                    4e-06
+                  ]
+                },
+                "pattern": "uniform"
+              },
+              "detuning": {
+                "time_series": {
+                  "values": [
+                    -30000000.0,
+                    -30000000.0,
+                    30000000.0,
+                    30000000.0
+                  ],
+                  "times": [
+                    0.0,
+                    1e-06,
+                    3e-06,
+                    4e-06
+                  ]
+                },
+                "pattern": "uniform"
+              }
+            }
+          ],
+          "localDetuning": []
+        }
+      }
+    },
+    {
+      "target_id": "quera_aquila",
+      "chip_id": "quera_aquila",
+      "device_arn": "arn:aws:braket:us-east-1::device/qpu/quera/Aquila",
+      "region": "us-east-1",
+      "modality": "neutral_atom",
+      "circuit": "ghz_8q.fyn",
+      "num_clbits": 8,
+      "dialect": "braket.ir.ahs.program",
+      "action": {
+        "braketSchemaHeader": {
+          "name": "braket.ir.ahs.program",
+          "version": "1"
+        },
+        "setup": {
+          "ahs_register": {
+            "sites": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                6.1e-06,
+                0.0
+              ],
+              [
+                1.22e-05,
+                0.0
+              ],
+              [
+                1.83e-05,
+                0.0
+              ],
+              [
+                2.44e-05,
+                0.0
+              ],
+              [
+                3.05e-05,
+                0.0
+              ],
+              [
+                3.66e-05,
+                0.0
+              ],
+              [
+                4.27e-05,
+                0.0
+              ]
+            ],
+            "filling": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "hamiltonian": {
+          "drivingFields": [
+            {
+              "amplitude": {
+                "time_series": {
+                  "values": [
+                    0.0,
+                    15800000.0,
+                    15800000.0,
+                    0.0
+                  ],
+                  "times": [
+                    0.0,
+                    1e-06,
+                    3e-06,
+                    4e-06
+                  ]
+                },
+                "pattern": "uniform"
+              },
+              "phase": {
+                "time_series": {
+                  "values": [
+                    0.0,
+                    0.0
+                  ],
+                  "times": [
+                    0.0,
+                    4e-06
+                  ]
+                },
+                "pattern": "uniform"
+              },
+              "detuning": {
+                "time_series": {
+                  "values": [
+                    -30000000.0,
+                    -30000000.0,
+                    30000000.0,
+                    30000000.0
+                  ],
+                  "times": [
+                    0.0,
+                    1e-06,
+                    3e-06,
+                    4e-06
+                  ]
+                },
+                "pattern": "uniform"
+              }
+            }
+          ],
+          "localDetuning": []
+        }
+      }
+    }
+  ]
+}

@@ -11,6 +11,7 @@ from bohr.passes.constant_prop import run_constant_prop
 from bohr.passes.dead_gate_elim import run_dead_gate_elim
 from bohr.passes.merge_rotations import run_merge_rotations
 from bohr.passes.phase_poly import run_phase_poly
+from bohr.passes.state_prep_3q import run_state_prep_3q
 from bohr.passes.su2_fusion import run_su2_fusion
 from bohr.passes.su4_consolidate import run_su4_consolidate
 
@@ -20,6 +21,7 @@ PASS_REGISTRY: dict[str, Callable[[BohrProgram], tuple[BohrProgram, bool]]] = {
     "merge_rotations": run_merge_rotations,
     "commute_push": run_commute_push,
     "phase_poly": run_phase_poly,
+    "state_prep_3q": run_state_prep_3q,
     "su2_fusion": run_su2_fusion,
     "su4_consolidate": run_su4_consolidate,
     "dead_gate_elim": run_dead_gate_elim,
@@ -71,6 +73,7 @@ def optimize_bohr(
         ]
     else:
         pass_Order = [
+            run_state_prep_3q,
             run_constant_prop,
             run_cancel_inverses,
             run_merge_rotations,
@@ -107,6 +110,7 @@ __all__ = [
     "run_dead_gate_elim",
     "run_merge_rotations",
     "run_phase_poly",
+    "run_state_prep_3q",
     "run_su2_fusion",
     "run_su4_consolidate",
 ]

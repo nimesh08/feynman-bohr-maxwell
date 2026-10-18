@@ -36,6 +36,8 @@ class CalibrationData:
     error_2q_median: float = 1.5e-3
     error_readout_median: float = 1.0e-2
     per_edge_2q: dict[tuple[int, int], float] = field(default_factory=dict)
+    error_1q_per_qubit: dict[int, float] = field(default_factory=dict)
+    readout_per_qubit: dict[int, float] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -207,6 +209,18 @@ class ChipRecord:
         base = self.calibration.error_2q_median
         variation = 1.0 + 0.08 * math.sin(0.73 * u + 1.17 * v + 0.3)
         return max(1e-6, min(0.25, base * variation))
+
+    def qubit_readout_error(self, q: int) -> float:
+        """Return calibrated readout error rate on physical qubit q."""
+        return self.calibration.readout_per_qubit.get(q, self.calibration.error_readout_median)
+
+    def qubit_1q_error(self, q: int) -> float:
+        """Return calibrated 1Q gate error rate on physical qubit q."""
+        return self.calibration.error_1q_per_qubit.get(q, self.calibration.error_1q_median)
+
+    def qubit_t2_us(self, q: int) -> float:
+        """Return calibrated T2 dephasing time (us) on physical qubit q."""
+        return self.calibration.t2_per_qubit.get(q, self.calibration.t2_median_us)
 
     def qubit_coords_um(self, q: int) -> tuple[float, float]:
         """Return 2D physical coordinates (x, y) in micrometers (or grid units)."""
@@ -480,6 +494,12 @@ def _parse_chip_dict(data: dict[str, Any], requested_name: str | None = None) ->
         error_2q_median=float(err_raw.get("2q_median", 1.5e-3)),
         error_readout_median=float(err_raw.get("readout_median", 1.0e-2)),
         per_edge_2q=per_edge,
+        error_1q_per_qubit={
+            int(k): float(v) for k, v in (err_raw.get("per_qubit_1q") or {}).items()
+        },
+        readout_per_qubit={
+            int(k): float(v) for k, v in (err_raw.get("per_qubit_readout") or {}).items()
+        },
     )
 
     mp_raw = data.get("modality_physics") or {}
