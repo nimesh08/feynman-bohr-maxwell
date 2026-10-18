@@ -386,6 +386,10 @@ CHIP_ALIASES: dict[str, str] = {
     "intel_tunnel_falls_12q": "intel_tunnel_falls",
     "alice_bob_boson_4": "alicebob_boson_4",
     "dwave_advantage_4_1": "dwave_advantage_system4_1",
+    "rigetti_cepheus_1_108q": "rigetti_cepheus_1",
+    "sv1": "iqm_garnet",
+    "dm1": "iqm_garnet",
+    "tn1": "iqm_garnet",
 }
 
 

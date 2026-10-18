@@ -42,6 +42,10 @@ BRAKET_DEVICE_MAP: dict[str, tuple[str, str]] = {
         "arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1-108Q",
         "us-west-1",
     ),
+    "rigetti_cepheus_1": (
+        "arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1-108Q",
+        "us-west-1",
+    ),
     "rigetti_cepheus_1_108q": (
         "arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1-108Q",
         "us-west-1",
@@ -189,6 +193,24 @@ def _prepare_sv1_openqasm(
             body_lines.append(f"rx(-1.5707963267948966) {m_sxdg.group(1)};")
             continue
 
+        m_gpi = re.match(r"^gpi\(\s*([^)]+)\s*\)\s+(q\[\d+\])\s*;$", s)
+        if m_gpi:
+            phi_v = float(m_gpi.group(1).strip())
+            q_arg = m_gpi.group(2).strip()
+            body_lines.append(f"rz({-phi_v:.10g}) {q_arg};")
+            body_lines.append(f"rx(3.141592653589793) {q_arg};")
+            body_lines.append(f"rz({phi_v:.10g}) {q_arg};")
+            continue
+
+        m_gpi2 = re.match(r"^gpi2\(\s*([^)]+)\s*\)\s+(q\[\d+\])\s*;$", s)
+        if m_gpi2:
+            phi_v = float(m_gpi2.group(1).strip())
+            q_arg = m_gpi2.group(2).strip()
+            body_lines.append(f"rz({-phi_v:.10g}) {q_arg};")
+            body_lines.append(f"rx(1.5707963267948966) {q_arg};")
+            body_lines.append(f"rz({phi_v:.10g}) {q_arg};")
+            continue
+
         s = re.sub(r"^rxx\(", "xx(", s)
         s = re.sub(r"^ryy\(", "yy(", s)
         s = re.sub(r"^rzz\(", "zz(", s)
@@ -226,6 +248,39 @@ def _extract_qpu_clbit_phys_map(
             if isinstance(entry, dict) and "clbit" in entry and "physical_qubit" in entry:
                 mapping[int(entry["clbit"])] = int(entry["physical_qubit"]) + base
     return mapping
+
+
+def _adapt_qpu_verbatim_openqasm(source_text: str, device_arn: str) -> str:
+    """Adapt physical OpenQASM 3.0 verbatim program to live AWS Braket QPU topology and pulse constraints."""
+    text = source_text
+    if device_arn.endswith("/Cepheus-1-108Q"):
+        phys_tokens = [int(m.group(1)) for m in re.finditer(r"\$(\d+)", text)]
+        needs_remap = 8 in phys_tokens
+        if not needs_remap:
+            for m_2q in re.finditer(r"\$(\d+)\s*,\s*\$(\d+)", text):
+                u, v = int(m_2q.group(1)), int(m_2q.group(2))
+                if abs(u - v) not in (1, 9):
+                    needs_remap = True
+                    break
+        if needs_remap and phys_tokens and max(phys_tokens) < 36:
+            text = re.sub(
+                r"\$(\d+)",
+                lambda m: f"${(int(m.group(1)) // 6 + 1) * 9 + (int(m.group(1)) % 6)}",
+                text,
+            )
+        out_lines: list[str] = []
+        for line in text.splitlines():
+            m_rx_pi = re.match(
+                r"^(\s*)rx\(\s*3\.14159265\d*\s*\)\s+(\$\d+)\s*;$", line
+            )
+            if m_rx_pi:
+                indent, q_tok = m_rx_pi.group(1), m_rx_pi.group(2)
+                out_lines.append(f"{indent}rx(1.5707963267948966) {q_tok};")
+                out_lines.append(f"{indent}rx(1.5707963267948966) {q_tok};")
+            else:
+                out_lines.append(line)
+        text = "\n".join(out_lines) + ("\n" if text.endswith("\n") else "")
+    return text
 
 
 @dataclass(frozen=True)
@@ -472,9 +527,17 @@ class BraketAdapter(BaseVerbatimAdapter):
         resolved_key = api_key or resolve_api_key(self.provider_name, required=False)
         return self._submit_live(payload, gate_result, shots, resolved_key)
 
+    _BUCKET_CACHE: dict[tuple[str, str], str] = {}
+    _ACCOUNT_CACHE: dict[str, str] = {}
+
     def _discover_or_create_braket_bucket(
         self, session: Any, region_name: str, account_id: str
     ) -> str:
+        is_real_boto = type(session).__module__.startswith("boto")
+        cache_key = (account_id, region_name)
+        if is_real_boto and cache_key in self._BUCKET_CACHE:
+            return self._BUCKET_CACHE[cache_key]
+
         s3 = session.client("s3", region_name=region_name)
         buckets = [b["Name"] for b in s3.list_buckets().get("Buckets", [])]
         preferred = [
@@ -483,6 +546,8 @@ class BraketAdapter(BaseVerbatimAdapter):
         ]
         for cand in preferred:
             if cand in buckets:
+                if is_real_boto:
+                    self._BUCKET_CACHE[cache_key] = cand
                 return cand
         for b_name in buckets:
             if b_name.startswith("amazon-braket-"):
@@ -490,17 +555,25 @@ class BraketAdapter(BaseVerbatimAdapter):
                     loc = s3.get_bucket_location(Bucket=b_name).get("LocationConstraint")
                     b_region = loc or "us-east-1"
                     if b_region == region_name:
+                        if is_real_boto:
+                            self._BUCKET_CACHE[cache_key] = str(b_name)
                         return str(b_name)
                 except Exception:
                     continue
         new_bucket = f"amazon-braket-fbm-{account_id}-{region_name}"
-        if region_name == "us-east-1":
-            s3.create_bucket(Bucket=new_bucket)
-        else:
-            s3.create_bucket(
-                Bucket=new_bucket,
-                CreateBucketConfiguration={"LocationConstraint": region_name},
-            )
+        try:
+            if region_name == "us-east-1":
+                s3.create_bucket(Bucket=new_bucket)
+            else:
+                s3.create_bucket(
+                    Bucket=new_bucket,
+                    CreateBucketConfiguration={"LocationConstraint": region_name},
+                )
+        except Exception as exc:
+            if "BucketAlreadyOwnedByYou" not in str(exc) and "BucketAlreadyExists" not in str(exc):
+                raise
+        if is_real_boto:
+            self._BUCKET_CACHE[cache_key] = new_bucket
         return new_bucket
 
     def _submit_live(
@@ -529,8 +602,14 @@ class BraketAdapter(BaseVerbatimAdapter):
                 "No AWS credentials found for live Braket submission. Configure AWS credentials or AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY."
             )
 
-        sts = session.client("sts", region_name=region_name)
-        account_id = str(sts.get_caller_identity()["Account"])
+        is_real_boto = type(session).__module__.startswith("boto")
+        if is_real_boto and region_name in self._ACCOUNT_CACHE:
+            account_id = self._ACCOUNT_CACHE[region_name]
+        else:
+            sts = session.client("sts", region_name=region_name)
+            account_id = str(sts.get_caller_identity()["Account"])
+            if is_real_boto:
+                self._ACCOUNT_CACHE[region_name] = account_id
         bucket_name = self._discover_or_create_braket_bucket(
             session, region_name, account_id
         )
@@ -579,8 +658,9 @@ class BraketAdapter(BaseVerbatimAdapter):
                 }
             )
         else:
+            qpu_qasm = _adapt_qpu_verbatim_openqasm(source_text, device_arn)
             clbit_phys_map = _extract_qpu_clbit_phys_map(
-                source_text, num_clbits, gate_result.manifest
+                qpu_qasm, num_clbits, gate_result.manifest
             )
             action_str = json.dumps(
                 {
@@ -588,7 +668,7 @@ class BraketAdapter(BaseVerbatimAdapter):
                         "name": "braket.ir.openqasm.program",
                         "version": "1",
                     },
-                    "source": source_text,
+                    "source": qpu_qasm,
                     "inputs": {},
                 }
             )

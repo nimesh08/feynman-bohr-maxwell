@@ -57,7 +57,7 @@ submit:
   provider: aws_braket
   adapter: braket
   dialect: qasm3-braket
-  device: arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1
+  device: arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1-108Q
   max_shots: 100000
   max_gates: 50000
   pricing:

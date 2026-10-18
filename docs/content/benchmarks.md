@@ -108,3 +108,88 @@ Note: `(benchmark, chip)` pairs where the circuit's logical qubit count exceeds 
 | `complex_teleported_grover_6q` | `alicebob_emu_6q_physical` | `superconducting_cat` | 6 | 169 -> 99 | 88 | 53 | 12 | 95 | 18200.0 | 0.6577 |
 | `complex_teleported_grover_6q` | `microsoft_majorana_1` | `topological` | 6 | 169 -> 99 | 112 | 35 | 0 | 101 | 14300.0 | 0.9989 |
 | `complex_teleported_grover_6q` | `dwave_advantage_system4_1` | `quantum_annealing` | 6 | 169 -> 99 | 54 | 37 | 0 | 70 | 4504.0 | 0.8622 |
+
+## 4. Live 63-Task AWS Braket Benchmark Matrix (`7 Circuits × 9 Targets`)
+
+Executed in parallel via `tests/test_braket_63_matrix.py` (`pytest tests/test_braket_63_matrix.py -v`) on AWS account `111120148237` across all 9 active AWS Braket targets (`sv1`, `dm1`, `iqm_garnet`, `iqm_emerald`, `rigetti_cepheus_1_108q`, `ionq_forte_1`, `ionq_forte_enterprise_1`, `aqt_ibex_q1`, `quera_aquila`). Full task receipts, S3 locations, and canonical big-endian histograms are saved in `artifacts/aws_braket_runs/live_braket_63_matrix.json`.
+
+- **Total Live Tasks**: `63` (`0 FAILED`, `0 CANCELLED`)
+- **Completed (`23/63`)**:
+  - `7/7` on **`sv1`** (`arn:aws:braket:::device/quantum-simulator/amazon/sv1`, `1000` shots)
+  - `7/7` on **`dm1`** (`arn:aws:braket:::device/quantum-simulator/amazon/dm1`, `1000` shots)
+  - `7/7` on **`rigetti_cepheus_1_108q`** (`arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1-108Q`, `100` shots — live 108-qubit superconducting QPU)
+  - `2/7` on **`quera_aquila`** (`arn:aws:braket:us-east-1::device/qpu/quera/Aquila`, `100` shots — live 256-atom neutral-atom QPU, with the remaining `5/7` at queue positions `#1..#5`)
+- **Queued on Live QPU Hardware (`40/63`)**:
+  - `5/7` on **`quera_aquila`** (`us-east-1`, queue positions `#1..#5`)
+  - `7/7` on **`iqm_garnet`** (`eu-north-1`, queue positions `#9..#15`)
+  - `7/7` on **`iqm_emerald`** (`eu-north-1`, queue positions `#4..#10`)
+  - `7/7` on **`ionq_forte_1`** (`us-east-1`, queue positions `#10..#16`)
+  - `7/7` on **`ionq_forte_enterprise_1`** (`us-east-1`, queue positions `#3..#9`)
+  - `7/7` on **`aqt_ibex_q1`** (`eu-north-1`, queue positions `>2000`)
+
+| # | Target | Region | Circuit | Q | Shots | Status | Top Measured Bitstrings (Big-Endian) / Queue Position | Quantum Task ARN |
+| :---: | :--- | :---: | :--- | :---: | :---: | :---: | :--- | :--- |
+| 1 | `sv1` | `us-east-1` | `bell_2q.fyn` | 2 | 1000 | **COMPLETED** | `11`: 502/1000 (50.2%), `00`: 498/1000 (49.8%) | `arn:aws:braket:us-east-1:111120148237:quantum-task/28e2acb8-a2be-4ae1-87c1-a4d6b35ef691` |
+| 2 | `sv1` | `us-east-1` | `grover_3q_101.fyn` | 3 | 1000 | **COMPLETED** | `101`: 939/1000 (93.9%), `000`: 14/1000 (1.4%) | `arn:aws:braket:us-east-1:111120148237:quantum-task/fdd0dbc0-f4ac-41c8-b594-d84171e7650b` |
+| 3 | `sv1` | `us-east-1` | `qft_4q_roundtrip.fyn` | 4 | 1000 | **COMPLETED** | `0101`: 1000/1000 (100.0%) | `arn:aws:braket:us-east-1:111120148237:quantum-task/f0079ab5-fcc0-4fec-937c-91df5fe4ee6f` |
+| 4 | `sv1` | `us-east-1` | `tfim_4q_trotter.fyn` | 4 | 1000 | **COMPLETED** | `0000`: 253/1000 (25.3%), `1111`: 246/1000 (24.6%) | `arn:aws:braket:us-east-1:111120148237:quantum-task/5b97ac7c-291f-46ef-b04b-5d5b2f887afb` |
+| 5 | `sv1` | `us-east-1` | `bv_5q_s1011.fyn` | 5 | 1000 | **COMPLETED** | `1011`: 1000/1000 (100.0%) | `arn:aws:braket:us-east-1:111120148237:quantum-task/2be962ea-a5ea-4dd4-9c7d-da734dbf35f9` |
+| 6 | `sv1` | `us-east-1` | `complex_teleported_grover_6q.fyn` | 6 | 1000 | **COMPLETED** | `011010`: 255/1000 (25.5%), `101010`: 241/1000 (24.1%) (`c[2..4]="101"`: 94.7%) | `arn:aws:braket:us-east-1:111120148237:quantum-task/70d6665b-770f-45ab-86d3-fc6a14b072d8` |
+| 7 | `sv1` | `us-east-1` | `ghz_8q.fyn` | 8 | 1000 | **COMPLETED** | `00000000`: 516/1000 (51.6%), `11111111`: 484/1000 (48.4%) | `arn:aws:braket:us-east-1:111120148237:quantum-task/41d50767-4be2-49d2-a12a-afc8cff83212` |
+| 8 | `dm1` | `us-east-1` | `bell_2q.fyn` | 2 | 1000 | **COMPLETED** | `11`: 508/1000 (50.8%), `00`: 492/1000 (49.2%) | `arn:aws:braket:us-east-1:111120148237:quantum-task/62d384ef-8b99-4a62-86f3-65b53a43360a` |
+| 9 | `dm1` | `us-east-1` | `grover_3q_101.fyn` | 3 | 1000 | **COMPLETED** | `101`: 951/1000 (95.1%), `000`: 9/1000 (0.9%) | `arn:aws:braket:us-east-1:111120148237:quantum-task/4c883584-4619-4867-8f16-1aff94f6e076` |
+| 10 | `dm1` | `us-east-1` | `qft_4q_roundtrip.fyn` | 4 | 1000 | **COMPLETED** | `0101`: 1000/1000 (100.0%) | `arn:aws:braket:us-east-1:111120148237:quantum-task/9f4652b1-1546-4836-8c55-f8ccc9b2313c` |
+| 11 | `dm1` | `us-east-1` | `tfim_4q_trotter.fyn` | 4 | 1000 | **COMPLETED** | `0000`: 270/1000 (27.0%), `1111`: 262/1000 (26.2%) | `arn:aws:braket:us-east-1:111120148237:quantum-task/d9b41445-ea88-4665-b495-9a5b220c659e` |
+| 12 | `dm1` | `us-east-1` | `bv_5q_s1011.fyn` | 5 | 1000 | **COMPLETED** | `1011`: 1000/1000 (100.0%) | `arn:aws:braket:us-east-1:111120148237:quantum-task/7de5645c-8a9e-4010-99e8-2a3a6c14ad62` |
+| 13 | `dm1` | `us-east-1` | `complex_teleported_grover_6q.fyn` | 6 | 1000 | **COMPLETED** | `111010`: 243/1000 (24.3%), `101010`: 236/1000 (23.6%) (`c[2..4]="101"`: 94.3%) | `arn:aws:braket:us-east-1:111120148237:quantum-task/efcb4d97-cd79-480a-8b34-96a428f55a65` |
+| 14 | `dm1` | `us-east-1` | `ghz_8q.fyn` | 8 | 1000 | **COMPLETED** | `00000000`: 512/1000 (51.2%), `11111111`: 488/1000 (48.8%) | `arn:aws:braket:us-east-1:111120148237:quantum-task/b055cc4f-844c-4c10-9d93-e9f0c294f910` |
+| 15 | `iqm_garnet` | `eu-north-1` | `bell_2q.fyn` | 2 | 100 | **QUEUED** | Queue #9 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:eu-north-1:111120148237:quantum-task/d53550e6-bd5b-4213-8260-82ac5510893b` |
+| 16 | `iqm_garnet` | `eu-north-1` | `grover_3q_101.fyn` | 3 | 100 | **QUEUED** | Queue #10 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:eu-north-1:111120148237:quantum-task/bc07fd36-ca34-47e5-aa37-5929283b1329` |
+| 17 | `iqm_garnet` | `eu-north-1` | `qft_4q_roundtrip.fyn` | 4 | 100 | **QUEUED** | Queue #12 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:eu-north-1:111120148237:quantum-task/080ab0a4-540b-4ee9-9f41-3c551ec79db2` |
+| 18 | `iqm_garnet` | `eu-north-1` | `tfim_4q_trotter.fyn` | 4 | 100 | **QUEUED** | Queue #11 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:eu-north-1:111120148237:quantum-task/30c6b0d0-754a-4110-b744-f90893a83cd4` |
+| 19 | `iqm_garnet` | `eu-north-1` | `bv_5q_s1011.fyn` | 5 | 100 | **QUEUED** | Queue #15 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:eu-north-1:111120148237:quantum-task/cfa7d8e5-6f5c-4e39-96d5-33da8c1e55e1` |
+| 20 | `iqm_garnet` | `eu-north-1` | `complex_teleported_grover_6q.fyn` | 6 | 100 | **QUEUED** | Queue #13 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:eu-north-1:111120148237:quantum-task/c285a8e0-e0cc-4ff8-ba7b-743c7d7a762f` |
+| 21 | `iqm_garnet` | `eu-north-1` | `ghz_8q.fyn` | 8 | 100 | **QUEUED** | Queue #14 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:eu-north-1:111120148237:quantum-task/8e896c2f-299a-44cc-b977-fb2b36799f72` |
+| 22 | `iqm_emerald` | `eu-north-1` | `bell_2q.fyn` | 2 | 100 | **QUEUED** | Queue #4 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:eu-north-1:111120148237:quantum-task/b92c2e88-56e2-4c0a-ae7b-f9d1f4519d52` |
+| 23 | `iqm_emerald` | `eu-north-1` | `grover_3q_101.fyn` | 3 | 100 | **QUEUED** | Queue #7 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:eu-north-1:111120148237:quantum-task/c2e0b249-ef0c-4817-bfc7-3f128ad19d56` |
+| 24 | `iqm_emerald` | `eu-north-1` | `qft_4q_roundtrip.fyn` | 4 | 100 | **QUEUED** | Queue #10 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:eu-north-1:111120148237:quantum-task/9350810c-1333-420b-96f4-2ca1128d3070` |
+| 25 | `iqm_emerald` | `eu-north-1` | `tfim_4q_trotter.fyn` | 4 | 100 | **QUEUED** | Queue #6 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:eu-north-1:111120148237:quantum-task/944f4fe1-d3b7-4848-9b85-bcfc9e165ad6` |
+| 26 | `iqm_emerald` | `eu-north-1` | `bv_5q_s1011.fyn` | 5 | 100 | **QUEUED** | Queue #8 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:eu-north-1:111120148237:quantum-task/7a977e74-0ebf-4ee4-93ad-91bdec6f0c50` |
+| 27 | `iqm_emerald` | `eu-north-1` | `complex_teleported_grover_6q.fyn` | 6 | 100 | **QUEUED** | Queue #5 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:eu-north-1:111120148237:quantum-task/590ea198-4376-4dde-b2db-94617ee6190f` |
+| 28 | `iqm_emerald` | `eu-north-1` | `ghz_8q.fyn` | 8 | 100 | **QUEUED** | Queue #9 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:eu-north-1:111120148237:quantum-task/6050b914-fab9-425a-803a-8647c7db8d2a` |
+| 29 | `rigetti_cepheus_1_108q` | `us-west-1` | `bell_2q.fyn` | 2 | 100 | **COMPLETED** | `11`: 44/100 (44.0%), `00`: 43/100 (43.0%) | `arn:aws:braket:us-west-1:111120148237:quantum-task/d22dbdc3-1af7-40e1-bc63-a2408eb44300` |
+| 30 | `rigetti_cepheus_1_108q` | `us-west-1` | `grover_3q_101.fyn` | 3 | 100 | **COMPLETED** | `101`: 19/100 (19.0%), `100`: 15/100 (15.0%) | `arn:aws:braket:us-west-1:111120148237:quantum-task/a02bd4b2-9201-4581-b1d3-8a0b49a6992e` |
+| 31 | `rigetti_cepheus_1_108q` | `us-west-1` | `qft_4q_roundtrip.fyn` | 4 | 100 | **COMPLETED** | `0110`: 11/100 (11.0%), `1100`: 10/100 (10.0%) | `arn:aws:braket:us-west-1:111120148237:quantum-task/9c77c2de-87ec-4120-9fd0-bc873dc5f795` |
+| 32 | `rigetti_cepheus_1_108q` | `us-west-1` | `tfim_4q_trotter.fyn` | 4 | 100 | **COMPLETED** | `0011`: 18/100 (18.0%), `1111`: 15/100 (15.0%) | `arn:aws:braket:us-west-1:111120148237:quantum-task/4c61dac3-df84-4f4a-bd47-8d786edbea6d` |
+| 33 | `rigetti_cepheus_1_108q` | `us-west-1` | `bv_5q_s1011.fyn` | 5 | 100 | **COMPLETED** | `1001`: 37/100 (37.0%), `1000`: 26/100 (26.0%), `1011`: 9/100 (9.0%) | `arn:aws:braket:us-west-1:111120148237:quantum-task/42934920-9820-4a40-ab70-489d5fc03dee` |
+| 34 | `rigetti_cepheus_1_108q` | `us-west-1` | `complex_teleported_grover_6q.fyn` | 6 | 100 | **COMPLETED** | `010011`: 5/100 (5.0%), `011000`: 4/100 (4.0%) | `arn:aws:braket:us-west-1:111120148237:quantum-task/785f49de-6063-445b-9e6e-d142538c363c` |
+| 35 | `rigetti_cepheus_1_108q` | `us-west-1` | `ghz_8q.fyn` | 8 | 100 | **COMPLETED** | `00000000`: 16/100 (16.0%), `01000000`: 7/100 (7.0%) | `arn:aws:braket:us-west-1:111120148237:quantum-task/25fea5ce-64d8-46ef-b487-790f83b2b06f` |
+| 36 | `ionq_forte_1` | `us-east-1` | `bell_2q.fyn` | 2 | 100 | **QUEUED** | Queue #11 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:us-east-1:111120148237:quantum-task/e410ed1d-cbe3-40e5-8254-25d852637342` |
+| 37 | `ionq_forte_1` | `us-east-1` | `grover_3q_101.fyn` | 3 | 100 | **QUEUED** | Queue #12 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:us-east-1:111120148237:quantum-task/65bdc9e5-d055-4e24-9a77-0c175c266726` |
+| 38 | `ionq_forte_1` | `us-east-1` | `qft_4q_roundtrip.fyn` | 4 | 100 | **QUEUED** | Queue #14 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:us-east-1:111120148237:quantum-task/4bea9a4f-bbdd-4f12-9c3d-4a7b69a95c23` |
+| 39 | `ionq_forte_1` | `us-east-1` | `tfim_4q_trotter.fyn` | 4 | 100 | **QUEUED** | Queue #10 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:us-east-1:111120148237:quantum-task/75b7ef93-3250-40d6-8a91-70594a3bbbfd` |
+| 40 | `ionq_forte_1` | `us-east-1` | `bv_5q_s1011.fyn` | 5 | 100 | **QUEUED** | Queue #13 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:us-east-1:111120148237:quantum-task/0e69895b-fe91-46db-a008-f09344e1bbc9` |
+| 41 | `ionq_forte_1` | `us-east-1` | `complex_teleported_grover_6q.fyn` | 6 | 100 | **QUEUED** | Queue #16 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:us-east-1:111120148237:quantum-task/3facccd7-c105-4669-93b5-a290606fe1c9` |
+| 42 | `ionq_forte_1` | `us-east-1` | `ghz_8q.fyn` | 8 | 100 | **QUEUED** | Queue #15 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:us-east-1:111120148237:quantum-task/6969c0da-8a9c-48e3-8f2a-f5be0e5311a2` |
+| 43 | `ionq_forte_enterprise_1` | `us-east-1` | `bell_2q.fyn` | 2 | 100 | **QUEUED** | Queue #5 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:us-east-1:111120148237:quantum-task/dca72173-8f91-49a5-82c9-a221e58f9380` |
+| 44 | `ionq_forte_enterprise_1` | `us-east-1` | `grover_3q_101.fyn` | 3 | 100 | **QUEUED** | Queue #4 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:us-east-1:111120148237:quantum-task/05edf364-c7d7-473d-9da1-14cca00095a3` |
+| 45 | `ionq_forte_enterprise_1` | `us-east-1` | `qft_4q_roundtrip.fyn` | 4 | 100 | **QUEUED** | Queue #9 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:us-east-1:111120148237:quantum-task/ab06e454-fef7-44d2-a0d7-e19b2632645c` |
+| 46 | `ionq_forte_enterprise_1` | `us-east-1` | `tfim_4q_trotter.fyn` | 4 | 100 | **QUEUED** | Queue #3 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:us-east-1:111120148237:quantum-task/d1450a75-c0b9-48f7-a18f-47711cd70249` |
+| 47 | `ionq_forte_enterprise_1` | `us-east-1` | `bv_5q_s1011.fyn` | 5 | 100 | **QUEUED** | Queue #6 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:us-east-1:111120148237:quantum-task/0f44e87a-3906-4650-9b91-fc5bb6a796fa` |
+| 48 | `ionq_forte_enterprise_1` | `us-east-1` | `complex_teleported_grover_6q.fyn` | 6 | 100 | **QUEUED** | Queue #8 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:us-east-1:111120148237:quantum-task/14c19dfc-5148-402f-9cef-af96bef77532` |
+| 49 | `ionq_forte_enterprise_1` | `us-east-1` | `ghz_8q.fyn` | 8 | 100 | **QUEUED** | Queue #7 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:us-east-1:111120148237:quantum-task/c21bff71-5b37-4a8b-aba6-2a46b3b3b186` |
+| 50 | `aqt_ibex_q1` | `eu-north-1` | `bell_2q.fyn` | 2 | 100 | **QUEUED** | Queue >2000 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:eu-north-1:111120148237:quantum-task/bee3aa8a-33d9-46b6-896b-81bf4e81bf83` |
+| 51 | `aqt_ibex_q1` | `eu-north-1` | `grover_3q_101.fyn` | 3 | 100 | **QUEUED** | Queue >2000 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:eu-north-1:111120148237:quantum-task/970d708b-626e-4e31-90f7-5f2be54712af` |
+| 52 | `aqt_ibex_q1` | `eu-north-1` | `qft_4q_roundtrip.fyn` | 4 | 100 | **QUEUED** | Queue >2000 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:eu-north-1:111120148237:quantum-task/de2edfcb-849d-4c55-a8df-41b96fbbd167` |
+| 53 | `aqt_ibex_q1` | `eu-north-1` | `tfim_4q_trotter.fyn` | 4 | 100 | **QUEUED** | Queue >2000 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:eu-north-1:111120148237:quantum-task/3f908489-1ff2-4190-8aac-c30594b6789c` |
+| 54 | `aqt_ibex_q1` | `eu-north-1` | `bv_5q_s1011.fyn` | 5 | 100 | **QUEUED** | Queue >2000 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:eu-north-1:111120148237:quantum-task/65770786-2900-4c99-aa2a-fdd94971aa16` |
+| 55 | `aqt_ibex_q1` | `eu-north-1` | `complex_teleported_grover_6q.fyn` | 6 | 100 | **QUEUED** | Queue >2000 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:eu-north-1:111120148237:quantum-task/d46fdcda-c598-4bf3-9ad8-809686117865` |
+| 56 | `aqt_ibex_q1` | `eu-north-1` | `ghz_8q.fyn` | 8 | 100 | **QUEUED** | Queue >2000 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:eu-north-1:111120148237:quantum-task/a19bbb8c-0aff-461a-8b38-07a8e7eae271` |
+| 57 | `quera_aquila` | `us-east-1` | `bell_2q.fyn` | 2 | 100 | **QUEUED** | Queue #1 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:us-east-1:111120148237:quantum-task/04e338ad-a9b0-4871-a319-119f6aec918b` |
+| 58 | `quera_aquila` | `us-east-1` | `grover_3q_101.fyn` | 3 | 100 | **COMPLETED** | `100`: 45/100 (45.0%), `010`: 31/100 (31.0%), `001`: 17/100 (17.0%) | `arn:aws:braket:us-east-1:111120148237:quantum-task/f5f57495-7ce4-4991-be44-a775907d4e5d` |
+| 59 | `quera_aquila` | `us-east-1` | `qft_4q_roundtrip.fyn` | 4 | 100 | **QUEUED** | Queue #4 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:us-east-1:111120148237:quantum-task/0528da33-a1f4-4ff0-b9c1-ac02a3e74c2e` |
+| 60 | `quera_aquila` | `us-east-1` | `tfim_4q_trotter.fyn` | 4 | 100 | **COMPLETED** | `1001`: 72/100 (72.0%), `1010`: 9/100 (9.0%), `0101`: 7/100 (7.0%) | `arn:aws:braket:us-east-1:111120148237:quantum-task/9bdbfd1f-0e21-4611-9feb-ac087f79962f` |
+| 61 | `quera_aquila` | `us-east-1` | `bv_5q_s1011.fyn` | 5 | 100 | **QUEUED** | Queue #5 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:us-east-1:111120148237:quantum-task/25bd0e33-d388-4d60-b45f-168199876ce6` |
+| 62 | `quera_aquila` | `us-east-1` | `complex_teleported_grover_6q.fyn` | 6 | 100 | **QUEUED** | Queue #3 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:us-east-1:111120148237:quantum-task/27e3db90-8dc5-4411-a967-3d84846ac549` |
+| 63 | `quera_aquila` | `us-east-1` | `ghz_8q.fyn` | 8 | 100 | **QUEUED** | Queue #2 (`QUANTUM_TASKS_QUEUE`) | `arn:aws:braket:us-east-1:111120148237:quantum-task/bf76d7e1-b306-42e7-9208-8c6faddbfe8c` |
+

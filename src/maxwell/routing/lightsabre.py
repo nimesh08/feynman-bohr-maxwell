@@ -88,6 +88,39 @@ def _run_single_sabre_trial(
     for l_idx, p_idx in enumerate(log_to_phys):
         phys_to_log[p_idx] = l_idx
 
+    allocated_phys = set(initial_layout)
+    if len(allocated_phys) >= 2 and chip.topology != "all_to_all":
+        sub_adj: dict[int, list[int]] = {
+            p: [nb for nb in adj.get(p, []) if nb in allocated_phys]
+            for p in allocated_phys
+        }
+        sub_hop: dict[tuple[int, int], int] = {}
+        sub_cal: dict[tuple[int, int], float] = {}
+        for src in allocated_phys:
+            sub_hop[(src, src)] = 0
+            sub_cal[(src, src)] = 0.0
+            q_bfs: deque[int] = deque([src])
+            while q_bfs:
+                curr = q_bfs.popleft()
+                d_curr = sub_hop[(src, curr)]
+                c_curr = sub_cal[(src, curr)]
+                for nb in sub_adj.get(curr, []):
+                    step_err = chip.edge_error_2q(curr, nb)
+                    step_cost = 1.0 - 20.0 * math.log(max(1e-9, 1.0 - step_err))
+                    if (src, nb) not in sub_hop:
+                        sub_hop[(src, nb)] = d_curr + 1
+                        sub_cal[(src, nb)] = c_curr + step_cost
+                        q_bfs.append(nb)
+                    elif (
+                        d_curr + 1 == sub_hop[(src, nb)]
+                        and c_curr + step_cost < sub_cal[(src, nb)]
+                    ):
+                        sub_cal[(src, nb)] = c_curr + step_cost
+        if len(sub_hop) == len(allocated_phys) * len(allocated_phys):
+            adj = sub_adj
+            hop_dist = sub_hop
+            cal_dist = sub_cal
+
     # Build dependency lists per logical qubit so we preserve exact topological causal order
     # An op i is ready when all earlier ops sharing any qubit or classical bit have executed.
     n_ops = len(ops)

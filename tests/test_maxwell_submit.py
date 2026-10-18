@@ -401,7 +401,7 @@ def test_braket_non_contiguous_clbits_and_partial_measurement_width() -> None:
     )
     qasm_braket = emit_qasm3_braket(prog_aria)
     assert "ms(3.141592654, 0, 1.570796327) $0, $1;" in qasm_braket
-    assert "zz(1.570796327) $0, $1;" in qasm_braket
-    assert "rx(1.570796326794897) $0;" in qasm_braket
+    assert "zz(1.5707963267948966) $0, $1;" in qasm_braket
+    assert "rx(1.5707963267948966) $0;" in qasm_braket
 
 
