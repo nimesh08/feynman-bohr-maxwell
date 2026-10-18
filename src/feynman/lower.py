@@ -11,7 +11,11 @@ import numpy as np
 from bohr.ir import BohrOp, BohrProgram, gate_matrix_1q, gate_matrix_2q
 from bohr.passes.su2_fusion import synthesize_1q_op_from_matrix
 from bohr.passes.su4_consolidate import synthesize_cartan_to_cx_ops
-from bohr.qasm_frontend import append_ccx_decomposition, append_cswap_decomposition
+from bohr.qasm_frontend import (
+    append_ccx_decomposition,
+    append_ccz_decomposition,
+    append_cswap_decomposition,
+)
 from feynman.ast import (
     BarrierStmt,
     ComputeStmt,
@@ -106,7 +110,10 @@ def invert_bohr_ops(ops: list[BohrOp]) -> list[BohrOp]:
 
 
 def _emit_ctrl_1q_matrix(
-    ctrls: list[int], target: int, u_mat: np.ndarray
+    ctrls: list[int],
+    target: int,
+    u_mat: np.ndarray,
+    ccz_parity: dict[tuple[int, int, int], int] | None = None,
 ) -> tuple[list[BohrOp], float]:
     """Synthesize multi-controlled 1Q unitary `u_mat` on `(ctrls, target)` without ancillas."""
     k = len(ctrls)
@@ -114,18 +121,36 @@ def _emit_ctrl_1q_matrix(
         op, gp = synthesize_1q_op_from_matrix(u_mat, target)
         return ([op] if op is not None else []), gp
 
+    x_mat = gate_matrix_1q("x")
+    z_mat = gate_matrix_1q("z")
+
     if k == 1:
         c = ctrls[0]
+        if np.linalg.norm(u_mat - x_mat) < 1e-10:
+            return [BohrOp(op="cx", qubits=[c, target])], 0.0
+        if np.linalg.norm(u_mat - z_mat) < 1e-10:
+            return [BohrOp(op="cz", qubits=[c, target])], 0.0
         cu4 = np.eye(4, dtype=np.complex128)
         cu4[2:, 2:] = u_mat
         return synthesize_cartan_to_cx_ops(cu4, c, target)
 
-    # Check if u_mat is X up to phase when k == 2 (standard Toffoli)
-    x_mat = gate_matrix_1q("x")
-    if k == 2 and np.linalg.norm(u_mat - x_mat) < 1e-10:
-        tmp = BohrProgram(num_qubits=max(ctrls + [target]) + 1)
-        append_ccx_decomposition(tmp, ctrls[0], ctrls[1], target)
-        return tmp.topological_ops(include_alloc=False), 0.0
+    # Check if u_mat is X or Z up to phase when k == 2 (standard Toffoli / CCZ)
+    if k == 2:
+        if np.linalg.norm(u_mat - x_mat) < 1e-10:
+            tmp = BohrProgram(num_qubits=max(ctrls + [target]) + 1)
+            append_ccx_decomposition(tmp, ctrls[0], ctrls[1], target)
+            return tmp.topological_ops(include_alloc=False), 0.0
+        if np.linalg.norm(u_mat - z_mat) < 1e-10:
+            tmp = BohrProgram(num_qubits=max(ctrls + [target]) + 1)
+            c0, c1, tgt = ctrls[0], ctrls[1], target
+            if ccz_parity is not None:
+                key = tuple(sorted((c0, c1, tgt)))
+                parity = ccz_parity.get(key, 0)  # type: ignore[arg-type]
+                ccz_parity[key] = parity ^ 1  # type: ignore[index]
+                if parity == 1:
+                    c0, tgt = tgt, c0
+            append_ccz_decomposition(tmp, c0, c1, tgt)
+            return tmp.topological_ops(include_alloc=False), 0.0
 
     # Sleator-Weinfurter recursive decomposition: V^2 = U
     v_mat = _matrix_fractional_power(u_mat, 0.5)
@@ -159,7 +184,11 @@ def _emit_ctrl_1q_matrix(
     return ops, gp_total
 
 
-def _apply_controlled_single_op(ctrls: list[int], op: BohrOp) -> tuple[list[BohrOp], float]:
+def _apply_controlled_single_op(
+    ctrls: list[int],
+    op: BohrOp,
+    ccz_parity: dict[tuple[int, int, int], int] | None = None,
+) -> tuple[list[BohrOp], float]:
     """Lower `ctrl(k)` applied to a single unitary `BohrOp`."""
     k = len(ctrls)
     name = op.op.lower()
@@ -192,14 +221,14 @@ def _apply_controlled_single_op(ctrls: list[int], op: BohrOp) -> tuple[list[Bohr
             if name == "tdg":
                 return [BohrOp(op="cp", qubits=[c, t], params=[-0.25 * math.pi])], 0.0
         u_mat = gate_matrix_1q(op.op, op.params, op.metadata)
-        return _emit_ctrl_1q_matrix(ctrls, t, u_mat)
+        return _emit_ctrl_1q_matrix(ctrls, t, u_mat, ccz_parity=ccz_parity)
 
     if len(op.qubits) == 2:
         q0, q1 = op.qubits[0], op.qubits[1]
         if name == "cx":
-            return _emit_ctrl_1q_matrix(ctrls + [q0], q1, gate_matrix_1q("x"))
+            return _emit_ctrl_1q_matrix(ctrls + [q0], q1, gate_matrix_1q("x"), ccz_parity=ccz_parity)
         if name == "cz":
-            return _emit_ctrl_1q_matrix(ctrls + [q0], q1, gate_matrix_1q("z"))
+            return _emit_ctrl_1q_matrix(ctrls + [q0], q1, gate_matrix_1q("z"), ccz_parity=ccz_parity)
         if name == "swap" and k == 1:
             tmp = BohrProgram(num_qubits=max(ctrls + [q0, q1]) + 1)
             append_cswap_decomposition(tmp, ctrls[0], q0, q1)
@@ -210,7 +239,7 @@ def _apply_controlled_single_op(ctrls: list[int], op: BohrOp) -> tuple[list[Bohr
         out: list[BohrOp] = []
         gp_tot = 0.0
         for sop in sub_ops:
-            c_ops, dgp = _apply_controlled_single_op(ctrls, sop)
+            c_ops, dgp = _apply_controlled_single_op(ctrls, sop, ccz_parity=ccz_parity)
             out.extend(c_ops)
             gp_tot += dgp
         return out, gp_tot
@@ -231,6 +260,7 @@ def lower_feynman(prog_or_source: FeynmanProgram | str) -> BohrProgram:
         num_qubits=max(1, ctx.num_qubits),
         num_clbits=ctx.num_clbits,
     )
+    ccz_parity: dict[tuple[int, int, int], int] = {}
 
     def lower_stmts_to_ops(
         stmts: list[Stmt],
@@ -559,7 +589,7 @@ def lower_feynman(prog_or_source: FeynmanProgram | str) -> BohrProgram:
                 ctrl_offset -= k_ctrl
                 new_ctrl_ops: list[BohrOp] = []
                 for op in cur_ops:
-                    c_ops, _ = _apply_controlled_single_op(mod_ctrls, op)
+                    c_ops, _ = _apply_controlled_single_op(mod_ctrls, op, ccz_parity=ccz_parity)
                     new_ctrl_ops.extend(c_ops)
                 cur_ops = new_ctrl_ops
 

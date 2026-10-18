@@ -204,3 +204,38 @@ def test_ising_and_rydberg_primitives_and_cli(tmp_path: Path) -> None:
     bhr_text = bhr_file.read_text(encoding="utf-8")
     assert "rzz" in bhr_text
     assert "rx" in bhr_text
+
+
+def test_ctrl2_z_exact_6cx_ccz_lowering_and_grover_gate_counts() -> None:
+    from bohr import optimize_bohr
+
+    ccz_src = """
+    module single_ccz {
+        qreg q[3];
+        ctrl(2) z q[0], q[1], q[2];
+    }
+    """
+    bohr_ccz = lower_feynman(ccz_src)
+    gate_ops = bohr_ccz.topological_ops(include_alloc=False)
+    assert len(gate_ops) == 13
+    assert sum(1 for op in gate_ops if op.op == "cx") == 6
+    u_ccz = simulate_unitary(bohr_ccz)
+    expected_ccz = np.diag([1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, -1.0]).astype(np.complex128)
+    fid = abs(np.trace(expected_ccz.conj().T @ u_ccz)) / 8.0
+    assert fid == pytest.approx(1.0, abs=1e-10)
+
+    # Verify 1-iteration and 2-iteration 3Q Grover Bohr op counts before and after -O3
+    repo_root = Path(__file__).resolve().parents[1]
+    grover_2iter_src = (repo_root / "examples" / "grover_3q_101.fyn").read_text(encoding="utf-8")
+    grover_1iter_src = grover_2iter_src.replace("for iter in 0..2", "for iter in 0..1")
+
+    bohr_1 = lower_feynman(grover_1iter_src)
+    opt_1 = optimize_bohr(bohr_1, opt_level=3)
+    assert len(bohr_1.ops) == 46
+    assert len(opt_1.ops) <= 34
+
+    bohr_2 = lower_feynman(grover_2iter_src)
+    opt_2 = optimize_bohr(bohr_2, opt_level=3)
+    assert len(bohr_2.ops) == 86
+    assert len(opt_2.ops) <= 62
+

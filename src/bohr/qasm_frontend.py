@@ -94,6 +94,23 @@ def append_ccx_decomposition(prog: BohrProgram, c0: int, c1: int, target: int) -
     prog.append_op("cx", [c0, c1])
 
 
+def append_ccz_decomposition(prog: BohrProgram, c0: int, c1: int, target: int) -> None:
+    """Append exact 6-CX Clifford+T decomposition of CCZ (ctrl(2) z)."""
+    prog.append_op("cx", [c1, target])
+    prog.append_op("tdg", [target])
+    prog.append_op("cx", [c0, target])
+    prog.append_op("t", [target])
+    prog.append_op("cx", [c1, target])
+    prog.append_op("tdg", [target])
+    prog.append_op("cx", [c0, target])
+    prog.append_op("t", [c1])
+    prog.append_op("t", [target])
+    prog.append_op("cx", [c0, c1])
+    prog.append_op("t", [c0])
+    prog.append_op("tdg", [c1])
+    prog.append_op("cx", [c0, c1])
+
+
 def append_cswap_decomposition(prog: BohrProgram, ctrl: int, q1: int, q2: int) -> None:
     """Append Fredkin (CSWAP) decomposition via CX + CCX + CX."""
     prog.append_op("cx", [q2, q1])
@@ -279,6 +296,8 @@ def import_qasm(qasm_text: str, module_name: str = "qasm_module") -> BohrProgram
                 prog.append_op("cx", qtuple)
             elif lower_name in ("ccx", "toffoli"):
                 append_ccx_decomposition(prog, qtuple[0], qtuple[1], qtuple[2])
+            elif lower_name == "ccz":
+                append_ccz_decomposition(prog, qtuple[0], qtuple[1], qtuple[2])
             elif lower_name in ("cswap", "fredkin"):
                 append_cswap_decomposition(prog, qtuple[0], qtuple[1], qtuple[2])
             elif gname in gate_defs:

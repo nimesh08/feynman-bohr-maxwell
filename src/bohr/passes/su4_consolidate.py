@@ -126,9 +126,41 @@ def cartan_kak_decompose(
     cy = 0.25 * (-p0 + p1 - p2 + p3)
     cz = 0.25 * (p0 - p1 - p2 + p3)
 
+    # Fold multiples of pi/2 in (cx, cy, cz) into (a0 kron a1) so coordinates lie in [-pi/4, pi/4]
+    kx = round(cx / (0.5 * math.pi))
+    if kx != 0:
+        cx -= kx * 0.5 * math.pi
+        if kx % 2 != 0:
+            x_pauli = gate_matrix_1q("x")
+            a0 = a0 @ x_pauli
+            a1 = a1 @ x_pauli
+    ky = round(cy / (0.5 * math.pi))
+    if ky != 0:
+        cy -= ky * 0.5 * math.pi
+        if ky % 2 != 0:
+            y_pauli = gate_matrix_1q("y")
+            a0 = a0 @ y_pauli
+            a1 = a1 @ y_pauli
+    kz = round(cz / (0.5 * math.pi))
+    if kz != 0:
+        cz -= kz * 0.5 * math.pi
+        if kz % 2 != 0:
+            z_pauli = gate_matrix_1q("z")
+            a0 = a0 @ z_pauli
+            a1 = a1 @ z_pauli
+
     # Verify global phase alignment against original u
     # exp(i (cx XX + cy YY + cz ZZ))
-    a_cartan = _MAGIC @ np.diag(d_vec) @ _MAGIC_DAG
+    d_canon = np.array(
+        [
+            cmath.exp(1.0j * (cx - cy + cz)),
+            cmath.exp(1.0j * (cx + cy - cz)),
+            cmath.exp(1.0j * (-cx - cy - cz)),
+            cmath.exp(1.0j * (-cx + cy + cz)),
+        ],
+        dtype=np.complex128,
+    )
+    a_cartan = _MAGIC @ np.diag(d_canon) @ _MAGIC_DAG
     reconstructed = np.kron(a0, a1) @ a_cartan @ np.kron(b0, b1)
     overlap = np.trace(reconstructed.conj().T @ u) / 4.0
     gp_exact = cmath.phase(overlap)
@@ -141,6 +173,7 @@ def synthesize_cartan_to_cx_ops(
     """
     Synthesize a 4x4 unitary `u` on `(q0, q1)` into `(ops, global_phase_delta)` using:
     - 0 CXs if `u` is a product state `A kron B`
+    - 1 CX if `u` is locally equivalent to a single CX (Cartan coordinate (+-pi/4, 0, 0) up to permutation)
     - <= 2 CXs if at least one Cartan coordinate (x, y, or z) vanishes
     - <= 3 CXs via exact Cartan KAK decomposition otherwise.
     """
@@ -165,15 +198,51 @@ def synthesize_cartan_to_cx_ops(
     rz_m = gate_matrix_1q("rz", [-0.5 * math.pi])
     rx_p = gate_matrix_1q("rx", [0.5 * math.pi])
     rx_m = gate_matrix_1q("rx", [-0.5 * math.pi])
+    i_mat = np.eye(2, dtype=np.complex128)
+
+    # Check if 1-CX suffices (two of x, y, z are ~0 and the third has |c| ~ pi/4)
+    one_cx_axis: tuple[float, np.ndarray, np.ndarray] | None = None
+    if abs(y) < 1e-6 and abs(z) < 1e-6 and abs(abs(x) - 0.25 * math.pi) < 1e-5:
+        one_cx_axis = (x, h_mat, h_mat)
+    elif abs(x) < 1e-6 and abs(z) < 1e-6 and abs(abs(y) - 0.25 * math.pi) < 1e-5:
+        one_cx_axis = (y, rx_m, rx_p)
+    elif abs(x) < 1e-6 and abs(y) < 1e-6 and abs(abs(z) - 0.25 * math.pi) < 1e-5:
+        one_cx_axis = (z, i_mat, i_mat)
+
+    if one_cx_axis is not None:
+        c_val, q_rot, q_rot_dag = one_cx_axis
+        s_sign = 1.0 if c_val > 0 else -1.0
+        rz_s = rz_m if s_sign > 0 else rz_p
+        b0_1 = q_rot_dag @ b0
+        b1_1 = h_mat @ rz_s @ q_rot_dag @ b1
+        a0_1 = a0 @ q_rot @ rz_s
+        a1_1 = a1 @ q_rot @ h_mat
+        ops_1: list[BohrOp] = []
+        gp_1 = gp - s_sign * 0.25 * math.pi
+        for q, mat in ((q0, b0_1), (q1, b1_1)):
+            op_1q, dgp = synthesize_1q_op_from_matrix(mat, q)
+            gp_1 += dgp
+            if op_1q is not None:
+                ops_1.append(op_1q)
+        ops_1.append(BohrOp(op="cx", qubits=[q0, q1]))
+        for q, mat in ((q0, a0_1), (q1, a1_1)):
+            op_1q, dgp = synthesize_1q_op_from_matrix(mat, q)
+            gp_1 += dgp
+            if op_1q is not None:
+                ops_1.append(op_1q)
+        u_1 = cmath.exp(1.0j * gp_1) * _eval_2q_block_unitary(ops_1, q0, q1)
+        infid_1 = 1.0 - (abs(np.trace(u_1.conj().T @ u)) / 4.0) ** 2
+        if infid_1 < 1e-7:
+            return ops_1, gp_1
 
     # Check if 2-CX suffices (when one of x, y, z is 0)
     two_cx_params: tuple[np.ndarray, np.ndarray, float, float, np.ndarray, np.ndarray] | None = None
-    if abs(y) < 1e-9:
+    if abs(y) < 1e-6:
         two_cx_params = (a0, a1, x, z, b0, b1)
-    elif abs(z) < 1e-9:
+    elif abs(z) < 1e-6:
         # Rx(-pi/2) Z Rx(pi/2) = Y and Rx(-pi/2) X Rx(pi/2) = X
         two_cx_params = (a0 @ rx_m, a1 @ rx_m, x, y, rx_p @ b0, rx_p @ b1)
-    elif abs(x) < 1e-9:
+    elif abs(x) < 1e-6:
         # Rz(pi/2) X Rz(-pi/2) = Y and Rz(pi/2) Z Rz(-pi/2) = Z
         two_cx_params = (a0 @ rz_p, a1 @ rz_p, y, z, rz_m @ b0, rz_m @ b1)
 

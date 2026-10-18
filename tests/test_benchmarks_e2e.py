@@ -217,3 +217,19 @@ def test_repository_zero_legacy_or_internal_jargon() -> None:
                 content = path.read_text(encoding="utf-8", errors="ignore").lower()
                 for word in forbidden:
                     assert word not in content, f"Forbidden legacy identifier '{word}' found in {path}"
+
+
+def test_default_benchmark_chips_cover_all_8_modalities_and_skip_oversized() -> None:
+    from fbm import DEFAULT_BENCHMARK_CHIPS, run_benchmark_suite
+
+    assert len(DEFAULT_BENCHMARK_CHIPS) == 11
+    entries = run_benchmark_suite(circuits=["bell_2q.fyn", "ghz_8q.fyn"], shots=128)
+    bell_entries = [e for e in entries if e.circuit == "bell_2q"]
+    ghz_entries = [e for e in entries if e.circuit == "ghz_8q"]
+
+    assert len(bell_entries) == 11
+    # 8Q ghz_8q skips qutech_nv_center_5 (5Q) and alicebob_emu_6q_physical (6Q) -> 9 chips
+    assert len(ghz_entries) == 9
+    modalities = {e.modality for e in bell_entries}
+    assert len(modalities) >= 8
+

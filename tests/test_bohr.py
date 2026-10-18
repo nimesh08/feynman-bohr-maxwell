@@ -171,3 +171,44 @@ def test_cartan_kak_2cx_iswap_synthesis() -> None:
     u_opt = simulate_unitary(opt)
     fid = abs(np.trace(u_orig.conj().T @ u_opt)) / 4.0
     assert fid == pytest.approx(1.0, abs=1e-9)
+
+
+def test_cartan_kak_1cx_exact_synthesis_and_qasm_ccz() -> None:
+    import math
+
+    from bohr.ir import gate_matrix_1q, gate_matrix_2q
+    from bohr.passes.su4_consolidate import cartan_kak_decompose, synthesize_cartan_to_cx_ops
+
+    # Single-CX-equivalent unitaries across all 3 Cartan axes and local SU(2) dressings
+    cx_mat = gate_matrix_2q("cx")
+    cz_mat = gate_matrix_2q("cz")
+    cy_mat = gate_matrix_2q("cy")
+    swap_mat = gate_matrix_2q("swap")
+    rev_cx = swap_mat @ cx_mat @ swap_mat
+    dressed = np.kron(gate_matrix_1q("ry", [0.7]), gate_matrix_1q("rx", [-1.1])) @ cz_mat @ np.kron(
+        gate_matrix_1q("rz", [0.4]), gate_matrix_1q("ry", [0.9])
+    )
+
+    for u_target in (cx_mat, cz_mat, cy_mat, rev_cx, dressed):
+        _, _, _, (cx_c, cy_c, cz_c), _, _ = cartan_kak_decompose(u_target)
+        assert abs(cx_c) <= 0.25 * math.pi + 1e-6
+        assert abs(cy_c) <= 0.25 * math.pi + 1e-6
+        assert abs(cz_c) <= 0.25 * math.pi + 1e-6
+
+        ops, gp = synthesize_cartan_to_cx_ops(u_target, 0, 1)
+        assert sum(1 for op in ops if op.op == "cx") == 1
+        tmp = BohrProgram(num_qubits=2)
+        tmp.global_phase = gp
+        for op in ops:
+            tmp.append_op(op.op, op.qubits, op.params)
+        u_syn = simulate_unitary(tmp)
+        fid = abs(np.trace(u_target.conj().T @ u_syn)) / 4.0
+        assert fid == pytest.approx(1.0, abs=1e-9)
+
+    # Verify QASM ccz import uses exact 6-CX decomposition
+    qasm_ccz = parse_qasm_to_bohr('OPENQASM 2.0;\ninclude "qelib1.inc";\nqreg q[3];\nccz q[0], q[1], q[2];\n')
+    assert qasm_ccz.two_qubit_gate_count() == 6
+    u_ccz = simulate_unitary(qasm_ccz)
+    expected_ccz = np.diag([1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, -1.0]).astype(np.complex128)
+    assert abs(np.trace(expected_ccz.conj().T @ u_ccz)) / 8.0 == pytest.approx(1.0, abs=1e-10)
+

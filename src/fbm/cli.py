@@ -191,7 +191,7 @@ def _cmd_chips(args: argparse.Namespace) -> int:
 
 
 def _cmd_benchmark(args: argparse.Namespace) -> int:
-    chips = args.chip if args.chip else ["ibm_fez", "ionq_forte_1", "quantinuum_h2_1"]
+    chips = args.chip if args.chip else None
     try:
         entries = run_benchmark_suite(
             chips=chips,
@@ -306,7 +306,7 @@ def main(argv: list[str] | None = None) -> int:
         "--chip",
         action="append",
         default=None,
-        help="Target chip ID to include in benchmark (repeatable; defaults to ibm_fez, ionq_forte_1, quantinuum_h2_1)",
+        help="Target chip ID to include in benchmark (repeatable; defaults to 11 chips across all 8 modalities)",
     )
     p_bench.add_argument(
         "--circuit",

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import math
 import random
 from collections import deque
@@ -133,6 +134,7 @@ def _run_single_sabre_trial(
     executed: set[int] = set()
     routed_ops: list[BohrOp] = []
     swap_count = 0
+    last_2q_edge: tuple[int, int] | None = None
 
     decay: dict[int, float] = {q: 1.0 for q in chip.get_valid_qubits()}
 
@@ -159,9 +161,10 @@ def _run_single_sabre_trial(
         )
 
     def apply_swap(pa: int, pb: int) -> None:
-        nonlocal swap_count
+        nonlocal swap_count, last_2q_edge
         routed_ops.append(make_swap_op(pa, pb))
         swap_count += 1
+        last_2q_edge = (min(pa, pb), max(pa, pb))
         la = phys_to_log.get(pa, -1)
         lb = phys_to_log.get(pb, -1)
         phys_to_log[pa] = lb
@@ -200,6 +203,7 @@ def _run_single_sabre_trial(
                     pu, pv = log_to_phys[u], log_to_phys[v]
                     if pv in adj.get(pu, []):
                         routed_ops.append(make_phys_op(op, [pu, pv]))
+                        last_2q_edge = (min(pu, pv), max(pu, pv))
                         front_layer.remove(op_idx)
                         executed.add(op_idx)
                         decay[pu] = 1.0
@@ -231,8 +235,10 @@ def _run_single_sabre_trial(
                         ext_set.append(
                             (ops[s_idx].qubits[0].index, ops[s_idx].qubits[1].index, layer_d)
                         )
-                    if layer_d < 4:
-                        bfs_ext.append((s_idx, layer_d + 1))
+                        if layer_d < 6:
+                            bfs_ext.append((s_idx, layer_d + 1))
+                    else:
+                        bfs_ext.append((s_idx, layer_d))
 
         # Candidate SWAPs: all physical edges touching any physical qubit in front_2q
         active_phys: set[int] = set()
@@ -305,7 +311,8 @@ def _run_single_sabre_trial(
             dec_factor = max(decay.get(pa, 1.0), decay.get(pb, 1.0))
             swap_err = 3.0 * chip.edge_error_2q(pa, pb)
             noise = rng.uniform(0.0, 1e-4) if seed > 0 else 0.0
-            score = dec_factor * (f_cost + e_cost) + swap_err + noise
+            kak_bonus = -0.02 if (min(pa, pb), max(pa, pb)) == last_2q_edge else 0.0
+            score = dec_factor * (f_cost + e_cost) + swap_err + noise + kak_bonus
 
             reduces = new_min_hops < min_front_hops
             if (reduces and not best_strictly_reduces) or (
@@ -372,9 +379,8 @@ def _consolidate_post_routing_kak(
                 # Overlaps with an external wire -> stop block on {pa, pb}
                 break
 
-        # Only fuse if the block contains at least one SWAP and at least one other 2Q gate
-        # (or >= 2 SWAPs on the same edge)
-        if (num_swaps_in_block >= 1 and num_other_2q_in_block >= 1) or num_swaps_in_block >= 2:
+        # Fuse if the block contains at least 2 two-qubit gates on the same edge
+        if (num_swaps_in_block + num_other_2q_in_block) >= 2:
             u_total = np.eye(4, dtype=np.complex128)
             i2 = np.eye(2, dtype=np.complex128)
             swap_mat = np.array(
@@ -484,12 +490,16 @@ def route_lightsabre(
                     metadata=dict(op.metadata),
                 )
             )
+        if opt_level >= 3:
+            routed_ops, fused = _consolidate_post_routing_kak(routed_ops)
+        else:
+            fused = 0
         return RoutingResult(
             routed_ops=routed_ops,
             initial_layout=list(initial_layout),
             final_layout=list(initial_layout),
             swap_count=0,
-            fused_swap_count=0,
+            fused_swap_count=fused,
             is_vf2_exact=True,
         )
 
@@ -503,13 +513,20 @@ def route_lightsabre(
     best_init = list(initial_layout)
     best_final = list(initial_layout)
     best_swaps = 999999
+    best_fused_swaps = 0
+    best_key: tuple[int, int, int] = (999999, 999999, 999999)
 
     valid_phys = chip.get_valid_qubits()
     n_logical = program.num_qubits
+    small_perms: list[tuple[int, ...]] = (
+        list(itertools.permutations(initial_layout)) if 2 <= n_logical <= 4 else []
+    )
 
     for t in range(trials):
         if t == 0:
             seed_layout = list(initial_layout)
+        elif small_perms and t < len(small_perms):
+            seed_layout = list(small_perms[t])
         elif t < 8 and len(valid_phys) >= n_logical:
             # Perturb initial layout around high-centrality connected components
             rng = random.Random(1000 + t)
@@ -549,24 +566,30 @@ def route_lightsabre(
             adj,
             seed=t,
         )
-        if best_ops is None or swaps < best_swaps:
-            best_ops = r_ops
+        if opt_level >= 3:
+            cand_ops, cand_fused = _consolidate_post_routing_kak(r_ops)
+            cand_key = (swaps - cand_fused, swaps, len(cand_ops))
+        else:
+            cand_ops, cand_fused = r_ops, 0
+            cand_key = (swaps, swaps, len(r_ops))
+
+        if best_ops is None or cand_key < best_key:
+            best_ops = cand_ops
             best_init = seed_layout
             best_final = fin_layout
             best_swaps = swaps
+            best_fused_swaps = cand_fused
+            best_key = cand_key
             if swaps == 0:
                 break
 
     assert best_ops is not None
-    fused_swaps = 0
-    if opt_level >= 3 and best_swaps > 0:
-        best_ops, fused_swaps = _consolidate_post_routing_kak(best_ops)
 
     return RoutingResult(
         routed_ops=best_ops,
         initial_layout=best_init,
         final_layout=best_final,
         swap_count=best_swaps,
-        fused_swap_count=fused_swaps,
+        fused_swap_count=best_fused_swaps,
         is_vf2_exact=False,
     )

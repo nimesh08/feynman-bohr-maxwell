@@ -201,3 +201,82 @@ def test_all_supported_dialect_emitters(dialect: str) -> None:
     out = emit_artifact(mxw, dialect=dialect)
     text = out.decode("utf-8") if isinstance(out, bytes) else out
     assert len(text.strip()) > 10
+
+
+def test_fractional_1_entangler_and_1_iswap_synthesis() -> None:
+    from bohr.ir import BohrOp, gate_matrix_2q
+    from maxwell.ir import simulate_maxwell_unitary
+    from maxwell.synthesis.kak_2q import synthesize_2q_op
+
+    # Single-axis fractional phase gadget exp(i c P x P) -> 1 entangler on rzz/zz/ms chips
+    for axis_op in ("rzz", "rxx", "ryy"):
+        u_target = gate_matrix_2q(axis_op, [0.8])
+        bop = BohrOp(op="su4", qubits=[0, 1], metadata={"matrix": u_target})
+        for chip_id, expected_gate in (
+            ("ibm_fez", "rzz"),
+            ("quantinuum_h2_1", "zz"),
+            ("ionq_forte_1", "zz"),
+            ("ionq_aria_1", "ms"),
+            ("dwave_advantage_system4_1", "rzz"),
+        ):
+            chip = load_chip(chip_id)
+            insts = synthesize_2q_op(bop, chip)
+            entanglers = [inst for inst in insts if len(inst.qubits) == 2]
+            assert len(entanglers) == 1
+            assert entanglers[0].op == expected_gate
+            mxw = MaxwellProgram(target_chip=chip_id, num_qubits=2, instructions=insts)
+            u_syn = simulate_maxwell_unitary(mxw)
+            assert abs(np.trace(u_target.conj().T @ u_syn)) / 4.0 == pytest.approx(1.0, abs=1e-7)
+
+    # SWAP * CX / SWAP * CZ -> 1 iswap on rigetti_ankaa_3
+    rigetti = load_chip("rigetti_ankaa_3")
+    swap_mat = gate_matrix_2q("swap")
+    for base_2q in ("cx", "cz", "cy"):
+        g_mat = gate_matrix_2q(base_2q)
+        for u_fused in (swap_mat @ g_mat, g_mat @ swap_mat):
+            bop_su4 = BohrOp(op="su4", qubits=[0, 1], metadata={"matrix": u_fused})
+            insts = synthesize_2q_op(bop_su4, rigetti)
+            entanglers = [inst for inst in insts if len(inst.qubits) == 2]
+            assert len(entanglers) == 1
+            assert entanglers[0].op == "iswap"
+            mxw = MaxwellProgram(target_chip="rigetti_ankaa_3", num_qubits=2, instructions=insts)
+            u_syn = simulate_maxwell_unitary(mxw)
+            assert abs(np.trace(u_fused.conj().T @ u_syn)) / 4.0 == pytest.approx(1.0, abs=1e-7)
+
+
+def test_3q_center_node_placement_and_post_routing_kak_fusion() -> None:
+    from pathlib import Path
+
+    from fbm import compile_source_to_maxwell
+
+    repo_root = Path(__file__).resolve().parents[1]
+    grover_2iter_src = (repo_root / "examples" / "grover_3q_101.fyn").read_text(encoding="utf-8")
+    grover_1iter_src = grover_2iter_src.replace("for iter in 0..2", "for iter in 0..1")
+
+    # 1-iteration 3Q Grover resource bounds
+    for chip_id, max_2q, max_swaps in (
+        ("ionq_forte_1", 10, 0),
+        ("quantinuum_h2_1", 10, 0),
+        ("ibm_fez", 12, 2),
+        ("rigetti_ankaa_3", 10, 2),
+    ):
+        res1 = compile_source_to_maxwell(grover_1iter_src, target_chip=chip_id, opt_level=3)
+        metrics1 = res1.maxwell_result.manifest["metrics"]
+        assert int(metrics1["count_2q"]) <= max_2q
+        assert res1.maxwell_result.routed_swaps <= max_swaps
+        assert len(verify_maxwell_program(res1.maxwell_result.program, chip=load_chip(chip_id))) == 0
+
+    # 2-iteration 3Q Grover resource bounds
+    for chip_id, max_2q, max_swaps in (
+        ("ionq_forte_1", 20, 0),
+        ("quantinuum_h2_1", 20, 0),
+        ("ibm_fez", 24, 4),
+        ("rigetti_ankaa_3", 20, 4),
+    ):
+        res2 = compile_source_to_maxwell(grover_2iter_src, target_chip=chip_id, opt_level=3)
+        metrics2 = res2.maxwell_result.manifest["metrics"]
+        assert int(metrics2["count_2q"]) <= max_2q
+        assert res2.maxwell_result.routed_swaps <= max_swaps
+        assert len(verify_maxwell_program(res2.maxwell_result.program, chip=load_chip(chip_id))) == 0
+
+

@@ -256,17 +256,113 @@ def synthesize_2q_op(
         u4 = _SWAP_MAT @ u4 @ _SWAP_MAT
         q0, q1 = q1, q0
 
-    # Check if u4 has Cartan coordinates (pi/4, pi/4, 0) and `iswap` is native (e.g. Rigetti SWAP·CX)
+    _gp, a0, a1, (x, y, z), b0, b1 = cartan_kak_decompose(u4)
+    i_mat = np.eye(2, dtype=np.complex128)
+    h_mat = gate_matrix_1q("h")
+    rx_p = gate_matrix_1q("rx", [0.5 * math.pi])
+    rx_m = gate_matrix_1q("rx", [-0.5 * math.pi])
+    rz_p = gate_matrix_1q("rz", [0.5 * math.pi])
+    rz_m = gate_matrix_1q("rz", [-0.5 * math.pi])
+    x_mat = gate_matrix_1q("x")
+    z_mat = gate_matrix_1q("z")
+
+    # Single-axis phase gadget exp(i * c * P kron P): synthesize with 1 native fractional entangler
+    single_axis: tuple[str, float] | None = None
+    if abs(y) < 1e-6 and abs(z) < 1e-6 and abs(x) > 1e-6:
+        single_axis = ("X", x)
+    elif abs(x) < 1e-6 and abs(z) < 1e-6 and abs(y) > 1e-6:
+        single_axis = ("Y", y)
+    elif abs(x) < 1e-6 and abs(y) < 1e-6 and abs(z) > 1e-6:
+        single_axis = ("Z", z)
+
+    if single_axis is not None:
+        axis_name, c_val = single_axis
+        has_rzz = "rzz" in chip.native_gates or "rzz" in chip.secondary_entanglers
+        has_zz = "zz" in chip.native_gates or (ent == "zz" and chip.vendor == "ionq")
+        has_rxx = "rxx" in chip.native_gates or ent == "rxx"
+        has_ms = "ms" in chip.native_gates or ent == "ms"
+        is_clifford_cx = abs(abs(c_val) - 0.25 * math.pi) < 1e-5
+
+        if (has_rzz or has_zz) and (
+            ent in ("rzz", "zz") or not is_clifford_cx
+        ):
+            if axis_name == "Z":
+                q_rot, q_rot_dag = i_mat, i_mat
+            elif axis_name == "X":
+                q_rot, q_rot_dag = h_mat, h_mat
+            else:
+                q_rot, q_rot_dag = rx_m, rx_p
+            g_ent = "zz" if (ent == "zz" and has_zz) or not has_rzz else "rzz"
+            out_z: list[MaxwellInst] = []
+            out_z.extend(synthesize_1q_unitary(q_rot_dag @ b0, q0, basis))
+            out_z.extend(synthesize_1q_unitary(q_rot_dag @ b1, q1, basis))
+            out_z.append(MaxwellInst(gate=g_ent, qubits=(q0, q1), params=(-2.0 * c_val,)))
+            out_z.extend(synthesize_1q_unitary(a0 @ q_rot, q0, basis))
+            out_z.extend(synthesize_1q_unitary(a1 @ q_rot, q1, basis))
+            return out_z
+
+        if (has_rxx or has_ms) and (
+            ent in ("rxx", "ms") or not is_clifford_cx
+        ):
+            if axis_name == "X":
+                q_rot, q_rot_dag = i_mat, i_mat
+            elif axis_name == "Z":
+                q_rot, q_rot_dag = h_mat, h_mat
+            else:
+                q_rot, q_rot_dag = rz_p, rz_m
+            out_x: list[MaxwellInst] = []
+            out_x.extend(synthesize_1q_unitary(q_rot_dag @ b0, q0, basis))
+            out_x.extend(synthesize_1q_unitary(q_rot_dag @ b1, q1, basis))
+            if has_rxx and ent == "rxx":
+                out_x.append(MaxwellInst(gate="rxx", qubits=(q0, q1), params=(-2.0 * c_val,)))
+            else:
+                out_x.append(
+                    MaxwellInst(gate="ms", qubits=(q0, q1), params=(-2.0 * c_val, 0.0, 0.0))
+                )
+            out_x.extend(synthesize_1q_unitary(a0 @ q_rot, q0, basis))
+            out_x.extend(synthesize_1q_unitary(a1 @ q_rot, q1, basis))
+            return out_x
+
+    # Check if u4 has two +-pi/4 Cartan coordinates and one 0 coordinate when `iswap` is native (e.g. Rigetti SWAP·CX)
     if "iswap" in chip.native_gates or ent == "iswap":
-        _gp, a0, a1, (x, y, z), b0, b1 = cartan_kak_decompose(u4)
-        if abs(x - math.pi / 4.0) < _EPS and abs(y - math.pi / 4.0) < _EPS and abs(z) < _EPS:
-            # A(pi/4, pi/4, 0) = iSWAP directly!
+        iswap_axes: tuple[float, float, np.ndarray, np.ndarray] | None = None
+        if (
+            abs(z) < 1e-6
+            and abs(abs(x) - 0.25 * math.pi) < 1e-5
+            and abs(abs(y) - 0.25 * math.pi) < 1e-5
+        ):
+            iswap_axes = (x, y, i_mat, i_mat)
+        elif (
+            abs(y) < 1e-6
+            and abs(abs(x) - 0.25 * math.pi) < 1e-5
+            and abs(abs(z) - 0.25 * math.pi) < 1e-5
+        ):
+            iswap_axes = (x, z, rx_m, rx_p)
+        elif (
+            abs(x) < 1e-6
+            and abs(abs(y) - 0.25 * math.pi) < 1e-5
+            and abs(abs(z) - 0.25 * math.pi) < 1e-5
+        ):
+            iswap_axes = (y, z, rx_m @ rz_m, rz_p @ rx_p)
+
+        if iswap_axes is not None:
+            c1, c2, r_pre, r_post = iswap_axes
+            s1 = 1 if c1 > 0 else -1
+            s2 = 1 if c2 > 0 else -1
+            if s1 == 1 and s2 == 1:
+                l0, l1, r0, r1 = i_mat, i_mat, i_mat, i_mat
+            elif s1 == -1 and s2 == -1:
+                l0, l1, r0, r1 = z_mat, i_mat, z_mat, i_mat
+            elif s1 == 1 and s2 == -1:
+                l0, l1, r0, r1 = i_mat, x_mat, i_mat, x_mat
+            else:
+                l0, l1, r0, r1 = z_mat, x_mat, z_mat, x_mat
             out: list[MaxwellInst] = []
-            out.extend(synthesize_1q_unitary(b0, q0, basis))
-            out.extend(synthesize_1q_unitary(b1, q1, basis))
+            out.extend(synthesize_1q_unitary(r0 @ r_pre @ b0, q0, basis))
+            out.extend(synthesize_1q_unitary(r1 @ r_pre @ b1, q1, basis))
             out.append(MaxwellInst(gate="iswap", qubits=(q0, q1)))
-            out.extend(synthesize_1q_unitary(a0, q0, basis))
-            out.extend(synthesize_1q_unitary(a1, q1, basis))
+            out.extend(synthesize_1q_unitary(a0 @ r_post @ l0, q0, basis))
+            out.extend(synthesize_1q_unitary(a1 @ r_post @ l1, q1, basis))
             return out
 
     # General Cartan KAK -> <= 3 CX + 1Q unitaries -> target basis & entangler

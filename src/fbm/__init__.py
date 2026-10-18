@@ -36,6 +36,7 @@ __version__ = "0.2.0"
 
 __all__ = [
     "BenchmarkEntry",
+    "DEFAULT_BENCHMARK_CHIPS",
     "FBMCompilationResult",
     "SubmissionReceipt",
     "__version__",
@@ -194,6 +195,21 @@ def compile_and_simulate(
     return compiled, sim
 
 
+DEFAULT_BENCHMARK_CHIPS: tuple[str, ...] = (
+    "ibm_fez",
+    "rigetti_ankaa_3",
+    "ionq_forte_1",
+    "quantinuum_h2_1",
+    "quera_gemini",
+    "quandela_belenos",
+    "intel_tunnel_falls",
+    "qutech_nv_center_5",
+    "alicebob_emu_6q_physical",
+    "microsoft_majorana_1",
+    "dwave_advantage_system4_1",
+)
+
+
 def run_benchmark_suite(
     chips: Sequence[str] | None = None,
     opt_level: int = 3,
@@ -202,7 +218,7 @@ def run_benchmark_suite(
     circuits: Sequence[str] | None = None,
 ) -> list[BenchmarkEntry]:
     """Run the 7-circuit cross-modality benchmark suite across the requested target chips."""
-    target_chips = list(chips) if chips else ["ibm_fez", "ionq_forte_1", "quantinuum_h2_1"]
+    target_chips = list(chips) if chips else list(DEFAULT_BENCHMARK_CHIPS)
     target_circuits = list(circuits) if circuits else list(BENCHMARK_FILENAMES)
     repo_examples = examples_dir or (Path(__file__).resolve().parents[2] / "examples")
     entries: list[BenchmarkEntry] = []
@@ -213,8 +229,11 @@ def run_benchmark_suite(
         if not fpath.exists():
             continue
         circuit_name = fpath.stem
+        bohr_preview = compile_feynman_to_bohr(fpath.read_text(encoding="utf-8"), filename=str(fpath))
         for chip_id in target_chips:
             chip_rec = load_chip(chip_id)
+            if bohr_preview.num_qubits > chip_rec.qubits:
+                continue
             check_eq = chip_rec.modality not in ("quantum_annealing", "topological", "photonic_cv")
             compiled = compile_source_to_maxwell(
                 fpath,

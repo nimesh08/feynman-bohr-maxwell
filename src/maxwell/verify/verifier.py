@@ -108,6 +108,11 @@ def verify_maxwell_program(
     legal_edges = set(chip.get_coupling_edges())
     basis_implied_gates: dict[str, set[str]] = {
         "zsx": {"rz", "sx", "x", "id"},
+        "rx_pi2_rz": {"rz", "rx", "id"},
+        "u1q_rz": {"u1q", "rz", "rx", "ry", "id"},
+        "prx": {"prx", "r", "rz", "rx", "id"},
+        "phased_xz": {"phased_xz", "rz", "id"},
+        "gpi": {"gpi", "gpi2", "rz", "id"},
         "zxz": {"rz", "rx", "id"},
         "zyz": {"rz", "ry", "id"},
         "u1q": {"u1q", "rz", "rx", "ry", "id"},

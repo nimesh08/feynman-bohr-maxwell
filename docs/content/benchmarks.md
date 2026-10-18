@@ -16,8 +16,95 @@ The `examples/` directory provides seven canonical `.fyn` quantum benchmark circ
 
 ## 2. Running the Benchmark Suite
 
-You can compile, verify unitary equivalence, and simulate all seven benchmarks across all eight hardware modalities using `pytest`:
+Run the cross-modality benchmark suite directly from the CLI across all 8 hardware modalities (11 representative chips by default):
+
+```bash
+fbm benchmark
+```
+
+Or compile, verify unitary equivalence, and simulate all seven benchmarks across all eight hardware modalities using `pytest`:
 
 ```bash
 pytest tests/test_benchmarks_e2e.py -v
 ```
+
+## 3. `-O3` Cross-Modality Benchmark Table (8 Modalities, 11 Chips)
+
+Note: `(benchmark, chip)` pairs where the circuit's logical qubit count exceeds the target chip's capacity (e.g., 8-qubit `ghz_8q` on 5-qubit `qutech_nv_center_5` or 6-qubit `alicebob_emu_6q_physical`) are automatically skipped.
+
+| Circuit | Target Chip | Modality | Q | Bohr Ops | 1Q | 2Q | SWAPs | Depth | Duration (ns) | Est. Fidelity |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `bell_2q` | `ibm_fez` | `superconducting_transmon` | 2 | 4 -> 4 | 3 | 1 | 0 | 4 | 1372.0 | 0.9759 |
+| `bell_2q` | `rigetti_ankaa_3` | `superconducting_transmon` | 2 | 4 -> 4 | 3 | 1 | 0 | 4 | 1152.0 | 0.9440 |
+| `bell_2q` | `ionq_forte_1` | `trapped_ion` | 2 | 4 -> 4 | 7 | 1 | 0 | 6 | 1440000.0 | 0.9887 |
+| `bell_2q` | `quantinuum_h2_1` | `trapped_ion` | 2 | 4 -> 4 | 3 | 1 | 0 | 4 | 450000.0 | 0.9963 |
+| `bell_2q` | `quera_gemini` | `neutral_atom` | 2 | 4 -> 4 | 4 | 1 | 0 | 4 | 3500.0 | 0.9698 |
+| `bell_2q` | `quandela_belenos` | `photonic` | 2 | 4 -> 4 | 3 | 1 | 0 | 4 | 1045.0 | 0.9506 |
+| `bell_2q` | `intel_tunnel_falls` | `silicon_spin` | 2 | 4 -> 4 | 3 | 2 | 0 | 5 | 1180.0 | 0.9525 |
+| `bell_2q` | `qutech_nv_center_5` | `diamond_nv` | 2 | 4 -> 4 | 4 | 1 | 0 | 4 | 1560.0 | 0.9433 |
+| `bell_2q` | `alicebob_emu_6q_physical` | `superconducting_cat` | 2 | 4 -> 4 | 1 | 1 | 0 | 3 | 1350.0 | 0.9743 |
+| `bell_2q` | `microsoft_majorana_1` | `topological` | 2 | 4 -> 4 | 1 | 1 | 0 | 3 | 1300.0 | 0.9998 |
+| `bell_2q` | `dwave_advantage_system4_1` | `quantum_annealing` | 2 | 4 -> 4 | 1 | 1 | 0 | 3 | 1100.0 | 0.9762 |
+| `ghz_8q` | `ibm_fez` | `superconducting_transmon` | 8 | 16 -> 16 | 15 | 7 | 0 | 8 | 1572.0 | 0.9018 |
+| `ghz_8q` | `rigetti_ankaa_3` | `superconducting_transmon` | 8 | 16 -> 16 | 15 | 7 | 0 | 8 | 1376.0 | 0.7707 |
+| `ghz_8q` | `ionq_forte_1` | `trapped_ion` | 8 | 16 -> 16 | 31 | 7 | 0 | 10 | 2910000.0 | 0.9512 |
+| `ghz_8q` | `quantinuum_h2_1` | `trapped_ion` | 8 | 16 -> 16 | 15 | 7 | 0 | 8 | 1000000.0 | 0.9824 |
+| `ghz_8q` | `quera_gemini` | `neutral_atom` | 8 | 16 -> 16 | 16 | 7 | 0 | 8 | 6500.0 | 0.8718 |
+| `ghz_8q` | `quandela_belenos` | `photonic` | 8 | 16 -> 16 | 44 | 22 | 5 | 33 | 1560.0 | 0.6796 |
+| `ghz_8q` | `intel_tunnel_falls` | `silicon_spin` | 8 | 16 -> 16 | 29 | 32 | 3 | 27 | 2120.0 | 0.7190 |
+| `ghz_8q` | `microsoft_majorana_1` | `topological` | 8 | 16 -> 16 | 1 | 7 | 0 | 5 | 1700.0 | 0.9991 |
+| `ghz_8q` | `dwave_advantage_system4_1` | `quantum_annealing` | 8 | 16 -> 16 | 1 | 7 | 0 | 5 | 1236.0 | 0.9037 |
+| `grover_3q_101` | `ibm_fez` | `superconducting_transmon` | 3 | 86 -> 53 | 59 | 21 | 4 | 55 | 3724.0 | 0.9221 |
+| `grover_3q_101` | `rigetti_ankaa_3` | `superconducting_transmon` | 3 | 86 -> 53 | 51 | 18 | 4 | 51 | 3576.0 | 0.7390 |
+| `grover_3q_101` | `ionq_forte_1` | `trapped_ion` | 3 | 86 -> 53 | 54 | 17 | 0 | 49 | 14685000.0 | 0.9454 |
+| `grover_3q_101` | `quantinuum_h2_1` | `trapped_ion` | 3 | 86 -> 53 | 29 | 17 | 0 | 35 | 4825000.0 | 0.9761 |
+| `grover_3q_101` | `quera_gemini` | `neutral_atom` | 3 | 86 -> 53 | 32 | 18 | 0 | 38 | 29000.0 | 0.8737 |
+| `grover_3q_101` | `quandela_belenos` | `photonic` | 3 | 86 -> 53 | 63 | 22 | 4 | 60 | 1920.0 | 0.7469 |
+| `grover_3q_101` | `intel_tunnel_falls` | `silicon_spin` | 3 | 86 -> 53 | 63 | 44 | 4 | 82 | 4610.0 | 0.7200 |
+| `grover_3q_101` | `qutech_nv_center_5` | `diamond_nv` | 3 | 86 -> 53 | 45 | 22 | 4 | 47 | 11720.0 | 0.7913 |
+| `grover_3q_101` | `alicebob_emu_6q_physical` | `superconducting_cat` | 3 | 86 -> 53 | 52 | 22 | 4 | 47 | 8900.0 | 0.8227 |
+| `grover_3q_101` | `microsoft_majorana_1` | `topological` | 3 | 86 -> 53 | 165 | 22 | 4 | 103 | 13300.0 | 0.9993 |
+| `grover_3q_101` | `dwave_advantage_system4_1` | `quantum_annealing` | 3 | 86 -> 53 | 29 | 17 | 0 | 34 | 2668.0 | 0.9298 |
+| `bv_5q_s1011` | `ibm_fez` | `superconducting_transmon` | 5 | 19 -> 15 | 8 | 3 | 0 | 6 | 1508.0 | 0.9501 |
+| `bv_5q_s1011` | `rigetti_ankaa_3` | `superconducting_transmon` | 5 | 19 -> 15 | 8 | 3 | 0 | 6 | 1296.0 | 0.8794 |
+| `bv_5q_s1011` | `ionq_forte_1` | `trapped_ion` | 5 | 19 -> 15 | 14 | 3 | 0 | 8 | 2640000.0 | 0.9760 |
+| `bv_5q_s1011` | `quantinuum_h2_1` | `trapped_ion` | 5 | 19 -> 15 | 8 | 3 | 0 | 6 | 950000.0 | 0.9917 |
+| `bv_5q_s1011` | `quera_gemini` | `neutral_atom` | 5 | 19 -> 15 | 8 | 3 | 0 | 6 | 4500.0 | 0.9349 |
+| `bv_5q_s1011` | `quandela_belenos` | `photonic` | 5 | 19 -> 15 | 11 | 4 | 1 | 10 | 1150.0 | 0.8846 |
+| `bv_5q_s1011` | `intel_tunnel_falls` | `silicon_spin` | 5 | 19 -> 15 | 11 | 8 | 1 | 14 | 1570.0 | 0.8847 |
+| `bv_5q_s1011` | `qutech_nv_center_5` | `diamond_nv` | 5 | 19 -> 15 | 8 | 3 | 0 | 6 | 2360.0 | 0.8831 |
+| `bv_5q_s1011` | `alicebob_emu_6q_physical` | `superconducting_cat` | 5 | 19 -> 15 | 9 | 4 | 1 | 9 | 2400.0 | 0.9310 |
+| `bv_5q_s1011` | `microsoft_majorana_1` | `topological` | 5 | 19 -> 15 | 10 | 3 | 0 | 7 | 1900.0 | 0.9996 |
+| `bv_5q_s1011` | `dwave_advantage_system4_1` | `quantum_annealing` | 5 | 19 -> 15 | 8 | 3 | 0 | 6 | 1268.0 | 0.9490 |
+| `qft_4q_roundtrip` | `ibm_fez` | `superconducting_transmon` | 4 | 30 -> 6 | 2 | 0 | 0 | 2 | 1272.0 | 0.9562 |
+| `qft_4q_roundtrip` | `rigetti_ankaa_3` | `superconducting_transmon` | 4 | 30 -> 6 | 2 | 0 | 0 | 2 | 1040.0 | 0.9113 |
+| `qft_4q_roundtrip` | `ionq_forte_1` | `trapped_ion` | 4 | 30 -> 6 | 2 | 0 | 0 | 2 | 435000.0 | 0.9837 |
+| `qft_4q_roundtrip` | `quantinuum_h2_1` | `trapped_ion` | 4 | 30 -> 6 | 2 | 0 | 0 | 2 | 175000.0 | 0.9952 |
+| `qft_4q_roundtrip` | `quera_gemini` | `neutral_atom` | 4 | 30 -> 6 | 2 | 0 | 0 | 2 | 2000.0 | 0.9517 |
+| `qft_4q_roundtrip` | `quandela_belenos` | `photonic` | 4 | 30 -> 6 | 2 | 0 | 0 | 2 | 1010.0 | 0.9209 |
+| `qft_4q_roundtrip` | `intel_tunnel_falls` | `silicon_spin` | 4 | 30 -> 6 | 2 | 0 | 0 | 2 | 1050.0 | 0.9281 |
+| `qft_4q_roundtrip` | `qutech_nv_center_5` | `diamond_nv` | 4 | 30 -> 6 | 2 | 0 | 0 | 2 | 1080.0 | 0.9028 |
+| `qft_4q_roundtrip` | `alicebob_emu_6q_physical` | `superconducting_cat` | 4 | 30 -> 6 | 2 | 0 | 0 | 2 | 1100.0 | 0.9580 |
+| `qft_4q_roundtrip` | `microsoft_majorana_1` | `topological` | 4 | 30 -> 6 | 2 | 0 | 0 | 2 | 1100.0 | 0.9996 |
+| `qft_4q_roundtrip` | `dwave_advantage_system4_1` | `quantum_annealing` | 4 | 30 -> 6 | 2 | 0 | 0 | 2 | 1032.0 | 0.9561 |
+| `tfim_4q_trotter` | `ibm_fez` | `superconducting_transmon` | 4 | 22 -> 22 | 20 | 6 | 0 | 11 | 1740.0 | 0.9429 |
+| `tfim_4q_trotter` | `rigetti_ankaa_3` | `superconducting_transmon` | 4 | 22 -> 22 | 28 | 12 | 0 | 28 | 2400.0 | 0.7936 |
+| `tfim_4q_trotter` | `ionq_forte_1` | `trapped_ion` | 4 | 22 -> 22 | 28 | 6 | 0 | 13 | 4245000.0 | 0.9683 |
+| `tfim_4q_trotter` | `quantinuum_h2_1` | `trapped_ion` | 4 | 22 -> 22 | 12 | 6 | 0 | 9 | 1475000.0 | 0.9883 |
+| `tfim_4q_trotter` | `quera_gemini` | `neutral_atom` | 4 | 22 -> 22 | 24 | 12 | 0 | 23 | 18000.0 | 0.8927 |
+| `tfim_4q_trotter` | `quandela_belenos` | `photonic` | 4 | 22 -> 22 | 28 | 12 | 0 | 28 | 1420.0 | 0.8147 |
+| `tfim_4q_trotter` | `intel_tunnel_falls` | `silicon_spin` | 4 | 22 -> 22 | 28 | 24 | 0 | 38 | 2650.0 | 0.8022 |
+| `tfim_4q_trotter` | `qutech_nv_center_5` | `diamond_nv` | 4 | 22 -> 22 | 30 | 15 | 1 | 33 | 8360.0 | 0.8088 |
+| `tfim_4q_trotter` | `alicebob_emu_6q_physical` | `superconducting_cat` | 4 | 22 -> 22 | 16 | 12 | 0 | 22 | 4600.0 | 0.8866 |
+| `tfim_4q_trotter` | `microsoft_majorana_1` | `topological` | 4 | 22 -> 22 | 54 | 12 | 0 | 49 | 6800.0 | 0.9994 |
+| `tfim_4q_trotter` | `dwave_advantage_system4_1` | `quantum_annealing` | 4 | 22 -> 22 | 12 | 6 | 0 | 9 | 1436.0 | 0.9434 |
+| `complex_teleported_grover_6q` | `ibm_fez` | `superconducting_transmon` | 6 | 169 -> 99 | 89 | 35 | 0 | 100 | 5596.0 | 0.8660 |
+| `complex_teleported_grover_6q` | `rigetti_ankaa_3` | `superconducting_transmon` | 6 | 169 -> 99 | 90 | 37 | 2 | 104 | 6272.0 | 0.5562 |
+| `complex_teleported_grover_6q` | `ionq_forte_1` | `trapped_ion` | 6 | 169 -> 99 | 99 | 37 | 0 | 106 | 31215000.0 | 0.8882 |
+| `complex_teleported_grover_6q` | `quantinuum_h2_1` | `trapped_ion` | 6 | 169 -> 99 | 57 | 35 | 0 | 69 | 9275000.0 | 0.9508 |
+| `complex_teleported_grover_6q` | `quera_gemini` | `neutral_atom` | 6 | 169 -> 99 | 62 | 35 | 0 | 71 | 54500.0 | 0.7721 |
+| `complex_teleported_grover_6q` | `quandela_belenos` | `photonic` | 6 | 169 -> 99 | 121 | 53 | 12 | 117 | 2925.0 | 0.5185 |
+| `complex_teleported_grover_6q` | `intel_tunnel_falls` | `silicon_spin` | 6 | 169 -> 99 | 121 | 102 | 12 | 164 | 8170.0 | 0.4896 |
+| `complex_teleported_grover_6q` | `alicebob_emu_6q_physical` | `superconducting_cat` | 6 | 169 -> 99 | 94 | 54 | 13 | 92 | 19300.0 | 0.6451 |
+| `complex_teleported_grover_6q` | `microsoft_majorana_1` | `topological` | 6 | 169 -> 99 | 112 | 35 | 0 | 101 | 14300.0 | 0.9989 |
+| `complex_teleported_grover_6q` | `dwave_advantage_system4_1` | `quantum_annealing` | 6 | 169 -> 99 | 54 | 37 | 0 | 70 | 4504.0 | 0.8622 |
