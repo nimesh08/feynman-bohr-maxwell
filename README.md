@@ -2,95 +2,116 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](pyproject.toml)
-[![Modalities: 8+](https://img.shields.io/badge/Modalities-8%2B-8A2BE2.svg)](#hardware-registry-coverage)
 
-**Feynman–Bohr–Maxwell (`fbm`)** is an open-source, modular three-tier quantum compiler stack and verbatim cloud execution engine designed in the spirit of **LLVM** and **Horizon Quantum Computing's Triple Alpha** architecture.
+**Feynman–Bohr–Maxwell (`fbm`)** is a modular quantum compiler implemented in Python. It translates a high-level quantum program into an optimized intermediate representation, maps it to a target device's topology and native gates, and emits a physical circuit with a verification manifest. The repository also includes local simulation, cloud submission adapters, tests, and saved execution records.
 
-Every compiler tier has a standalone command-line tool, a strictly-typed Python API, a human-readable text representation (`.fyn`, `.bhr`, `.mxw`), and a JSON Schema wire contract (`.bhr.json`, `.mxw.json`, `.manifest.json`). External language SDKs (JavaScript/TypeScript, Rust, Go, or web circuit editors) can target **Bohr IR** directly or invoke the built-in `fbm serve` HTTP/JSON-RPC server without re-implementing graph optimizations, qubit routing, KAK/Euler synthesis, or cloud vendor submission protocols.
+The central design separates language semantics, circuit optimization, and hardware constraints so that each stage can be inspected and used independently.
 
----
+## Architecture
 
-## Architecture Overview
+```text
+Feynman source (.fyn)       OpenQASM / Bohr JSON
+         |                         |
+         v                         v
+   Feynman frontend ---------> Bohr IR + optimizer
+                                      |
+                                      v
+                         Maxwell hardware backend
+                                      |
+                                      v
+                  Physical artifact + SHA-256 manifest
+                                      |
+                                      v
+                 Local simulation / cloud submission
+```
 
-1. **Front-End — `Feynman` (`.fyn` / `feynmanc`)**:
-   - High-level state- and operator-first quantum language with formal EBNF grammar (`src/feynman/grammar.lark`).
-   - Static semantic and unitarity verifier (`F1–F6`) checking $\lVert U^\dagger U - I \rVert_F < 10^{-10}$ on custom matrix literals, $2^n$ ket dimensions, disjoint qubit wires (no-cloning), and reversible block purity.
-   - Composable modifiers (`inverse`, `ctrl(k)`, `pow(k)`), automatic Bennett pebble-game ancilla uncomputation (`compute { ... } action { ... }`), and domain-specific Hamiltonian primitives (`ising_minimize`, `rydberg_evolve`).
+| Component | Responsibility | Entry points |
+| --- | --- | --- |
+| **[Feynman](src/feynman)** | Parse and check the `.fyn` language; lower state preparation, custom operators, controlled/inverse gates, and `compute`/`action` uncomputation into Bohr. | `feynmanc`, Python API |
+| **[Bohr](src/bohr)** | Represent circuits as a linear quantum SSA graph; optimize gates through cancellation, rotation merging, commutation, phase-polynomial passes, and one-/two-qubit fusion. Supports `.bhr` text and `.bhr.json`. | `bohrc`, Python API |
+| **[Maxwell](src/maxwell)** | Select a layout, route qubits, synthesize native gates, check hardware constraints, and emit physical artifacts. Includes LightSABRE routing and Euler/KAK synthesis. | `maxwellc`, Python API |
+| **[Submission layer](src/maxwell_submit)** | Check artifact integrity and submission constraints, simulate locally, replay offline responses, and construct provider requests. | `maxwell-submit`, `fbm submit` |
 
-2. **Middle-End — `Bohr` (`.bhr` / `.bhr.json` / `bohrc`)**:
-   - Linear Quantum Static Single Assignment (SSA) Directed Acyclic Graph (DAG) backed by `rustworkx.PyDAG`, enforcing explicit qubit wire tokens (`in_degree <= 1`, `out_degree <= 1`).
-   - Lossless `.bhr` text and `.bhr.json` JSON serializer/parser, plus an OpenQASM 2.0 / 3.0 (`.qasm`) importer for cross-vendor retargeting.
-   - 16-round fixed-point optimization pipeline (`-O0` through `-O3`):
-     1. Constant propagation and zero-angle gate pruning
-     2. Adjoint / inverse gate pair cancellation ($G \cdot G^\dagger = I$)
-     3. Coaxial rotation merging ($R_\alpha(\theta_1) R_\alpha(\theta_2) \to R_\alpha((\theta_1 + \theta_2) \bmod 2\pi)$)
-     4. Pauli and diagonal commutation push through `CX` and `CZ`
-     5. ZX phase-polynomial / $\mathbb{F}_2$ parity phase-gadget synthesis
-     6. Maximal 1Q run fusion into canonical $\mathbf{SU}(2)$ $U_3(\theta, \phi, \lambda)$
-     7. Pre-routing 2Q $\mathbf{SU}(4)$ KAK block consolidation
-     8. Dead-gate elimination of pure $Z$-diagonal operations before measurement
-
-3. **Back-End — `Maxwell` (`.mxw` / `.mxw.json` / `maxwellc`)**:
-   - **Hardware Registry (`schema_version: 2`)**: 60 QPU chip profiles across 8 quantum modalities and 19+ hardware vendors (`src/maxwell/registry/chips/*.yaml`).
-   - **Initial Placement**: Calibration-weighted greedy seed + bidirectional SABRE layout + `VF2PostLayout` exact 0-SWAP subgraph isomorphism.
-   - **Routing & Scheduling**: 16-trial parallel LightSABRE with extended lookahead and decay penalty, 0-SWAP virtual wire relabeling on `all_to_all` topologies, Deferred Measurement rewriting for `W7: none` targets, and neutral-atom Rydberg blockade radius $R_b$ conflict graph coloring.
-   - **Post-Routing `-O3` KAK Consolidation**: Fuses routed `SWAP` gates with adjacent 2Q unitaries on the same physical edge before basis synthesis.
-   - **Exact Mathematical Synthesis**: Cartan $\mathbf{SU}(4)$ Weyl chamber decomposition across 10 native entanglers (`cx`, `cz`, `iswap`, `sqrt_iswap`, `syc`, directed `ecr`, `zz`, `rxx`, `ms`, `sqrt_swap`, plus fractional `rzz`) and 1Q Euler synthesis across 7 native bases (`zsx`, `u1q_rz`, `prx`, `phased_xz`, `gpi`, `rx_pi2_rz`, `discrete`) with explicit (`0 ns` `rz`) and absorbed (phase-shifted) Virtual-$Z$ tracking.
-   - **Verification & Emission**: Static hardware contract verifier (`W1–W9`), exact unitary equivalence checker ($N \le 10$, fidelity $\ge 1 - 10^{-9}$ under layout permutation), and 14 target emitters (`mxw`, `qasm3`, `qasm2`, `qasm3-ibm`, `qasm3-braket`, `qasm2-hqs`, `qir-base`, `qir-adaptive`, `cirq-json`, `aqt-json`, `quil`, `ahs-json`, `blackbird`, `bqm-json`) with SHA-256 `.manifest.json`.
-
-4. **Execution Engine — `maxwell_submit` (`maxwell-submit`)**:
-   - Redacted `ApiKey` credential resolver (`--api-key-file`, `--api-key-stdin`, environment variables).
-   - 7-point `check_gate` pre-flight safety and USD/HQC budget guard (`--max-cost-usd`).
-   - Rule-5 verbatim cloud adapters (`braket`, `azure`, `google`, `ibm`, `ibm_rest`, `aqt`, `alicebob`), deterministic `cassette` replay, built-in exact/noisy `local` simulator, and big-endian `<c[B-1]...c[0]>` histogram reconstructor.
-
----
+The unified `fbm` CLI connects these stages. [JSON schemas](schemas) and the `fbm serve` JSON-RPC server provide integration points for other languages and circuit editors.
 
 ## Quickstart
 
-### Installation
+Requires **Python 3.11+**. From a terminal with your preferred virtual environment active:
 
 ```bash
-pip install -e ".[dev]"
+git clone https://github.com/nimesh08/feynman-bohr-maxwell.git
+cd feynman-bohr-maxwell
+python -m pip install -e ".[dev]"
 ```
 
-### Command-Line Toolchain
+Start with the [two-qubit Bell example](examples/bell_2q.fyn):
+
+```text
+module bell_2q {
+    qreg q[2];
+    creg c[2];
+    h q[0];
+    cx q[0], q[1];
+    measure q -> c;
+}
+```
+
+Compile it for the IBM Fez profile, then run the emitted circuit on the **local simulator**. These commands require no cloud account:
 
 ```bash
-# 1. Inspect available QPU chips across all modalities
+python -c "from pathlib import Path; Path('build').mkdir(exist_ok=True)"
+fbm compile examples/bell_2q.fyn --target ibm_fez -O3 --dialect qasm3-ibm -o build/bell.qasm
+fbm submit build/bell.manifest.json build/bell.qasm --provider local --shots 1024 --seed 42
+```
+
+Compilation writes `build/bell.qasm`, `build/bell.mxw`, and `build/bell.manifest.json`. The ideal Bell distribution is 50% `00` and 50% `11`; the submission result includes counts and probabilities. Selecting a hardware profile here controls compilation, while `--provider local` keeps execution on your machine.
+
+To inspect each compiler stage separately:
+
+```bash
+feynmanc lower examples/bell_2q.fyn -o build/bell.bhr
+bohrc opt build/bell.bhr -O3 -o build/bell.opt.bhr
+maxwellc build/bell.opt.bhr --chip ibm_fez -O3 --emit qasm3-ibm -o build/bell.staged.qasm
+```
+
+Other useful commands:
+
+```bash
 fbm chips
-
-# 2. Step-by-step compilation pipeline (Feynman -> Bohr -> Maxwell)
-feynmanc examples/bell_2q.fyn -o bell.bhr
-bohrc bell.bhr -O3 -o bell.opt.bhr
-maxwellc bell.opt.bhr --chip ibm_fez -O3 --emit qasm3-ibm -o bell.ibm.qasm
-
-# 3. Unified one-shot compile, verify, and simulate
-fbm compile examples/grover_3q_101.fyn --chip quantinuum_h2_1 -O3 --emit qasm2-hqs -o grover.qasm
-fbm run examples/grover_3q_101.fyn --chip ibm_fez --mode local --shots 1024
-
-# 4. Run cross-modality benchmark suite
-fbm benchmark
-
-# 5. Start the HTTP / JSON-RPC compiler server for external JS/TS/Rust SDKs
-fbm serve --host 127.0.0.1 --port 8080
+fbm benchmark --chip ibm_fez --circuit bell_2q.fyn
+python -m pytest
+fbm serve --mode http --host 127.0.0.1 --port 8080
 ```
 
----
+The [examples](examples) also cover GHZ states, Grover search, Bernstein–Vazirani, a QFT round trip, and Trotterized Ising evolution. Use each command's `--help` for its current options.
 
-## Hardware Registry Coverage
+## Coverage and validation
 
-| Modality | Vendors | Shipped QPU Profiles | Primary Entanglers |
-| :--- | :--- | :--- | :--- |
-| **Superconducting Transmon** | IBM, Google, Rigetti, IQM | `ibm_fez`, `ibm_kingston`, `ibm_marrakesh`, `ibm_aachen`, `ibm_boston`, `ibm_pittsburgh`, `ibm_berlin`, `ibm_miami`, `ibm_phoenix`, `google_sycamore`, `google_willow`, `rigetti_ankaa_3`, `iqm_garnet`, `iqm_emerald`, ... | `cz`, `rzz`, `syc`, `sqrt_iswap`, `iswap` |
-| **Superconducting Coaxmon** | OQC | `oqc_toshiko` (32Q Kagome), `oqc_lucy` (8Q) | Directed `ecr` |
-| **Superconducting Bosonic Cat** | Alice & Bob | `alicebob_boson_4`, `alicebob_emu_6q_physical`, `alicebob_graphene` | Bias-preserving `cx` |
-| **Trapped Ion** | IonQ, Quantinuum, AQT | `ionq_forte_1`, `ionq_aria_1`, `ionq_tempo`, `quantinuum_h2_1`, `quantinuum_helios_1`, `aqt_ibex_q1`, `aqt_pine`, `aqt_marmot`, ... | `zz`, `rzz`, `ms`, `rxx` |
-| **Neutral Atom** | QuEra, Pasqal, Atom Computing | `quera_gemini`, `quera_aquila`, `pasqal_fresnel`, `pasqal_orion`, `atom_phoenix`, `atom_rose` | Rydberg blockade `cz` & analog pulse |
-| **Photonic (DV & CV)** | Quandela, Xanadu | `quandela_ascella`, `quandela_belenos`, `xanadu_borealis`, `xanadu_x8` | Heralded `cz`/`cx`, `BSgate` |
-| **Silicon Spin** | Intel, QuTech, Diraq | `intel_tunnel_falls`, `qutech_spin_4`, `qutech_starmon_7`, `diraq_sige_6` | Exchange `sqrt_swap`, `cz` |
-| **Diamond NV & Majorana & Annealing** | Quantum Brilliance, QuTech, Microsoft, D-Wave | `qb_qdk_2`, `qutech_nv_center_5`, `microsoft_majorana_1`, `dwave_advantage_system4_1`, `dwave_advantage2_prototype2_6` | Hyperfine `cz`, Parity $M_{ZZ}$, Ising $J_{ij}$ |
+The [hardware registry](src/maxwell/registry/chips) contains **60 profiles**, covering superconducting, trapped-ion, neutral-atom, photonic, spin, diamond-NV, topological, and annealing targets. Profiles include `live`, `offline_only`, `roadmap`, and `deprecated` statuses. A profile or emitter represents a compilation target; its presence does not establish a completed run on that device.
 
----
+Maxwell emits OpenQASM, QIR, Cirq JSON, Quil, AHS JSON, Blackbird, and other target formats. The tests exercise language checks, optimization, routing, hardware constraints, and local simulation. Layout-aware unitary equivalence checking is limited to circuits of at most 10 qubits and skips circuits containing resets or classical conditions. Reported **estimated fidelity** is a compiler/model metric, not a measured hardware fidelity.
+
+Cloud support has separate implementation and execution evidence:
+
+| Area | What is included |
+| --- | --- |
+| Local execution | Ideal/noisy simulation and offline cassette replay. |
+| Live submission implementation | AWS Braket and IBM REST adapters implement network submission. |
+| Other provider adapters | Azure, Google, IBM Runtime, AQT, and Alice & Bob currently construct payloads and support offline replay/simulation; their live submission methods are not implemented. |
+| Saved AWS Braket results | The checked-in [63-task record](artifacts/aws_braket_runs/live_braket_63_matrix.json) contains **35 completed tasks and 28 queued tasks** at the time of the saved snapshot. |
+
+Of those 35 completed tasks, **14 ran on the SV1/DM1 cloud simulators** and **21 ran on QPUs**: seven each on Rigetti Cepheus, IonQ Forte Enterprise, and QuEra Aquila. The QuEra entries are analog AHS experiments; task completion alone does not establish equivalence to the original gate-model algorithm. Queued entries record submissions, not completed measurements. These are historical repository records, not a live report of device availability or queue status.
+
+The [benchmark documentation](docs/content/benchmarks.md) provides circuit definitions and compiler metrics, and the [saved run artifacts](artifacts/aws_braket_runs) provide task-level results and comparisons. For recorded task status, use the JSON record above; the narrative benchmark table reflects an earlier snapshot.
+
+## Explore the implementation
+
+- [Feynman language specification](docs/content/feynman_spec.md)
+- [Bohr IR and optimization](docs/content/bohr_spec.md)
+- [Maxwell hardware compilation](docs/content/maxwell_spec.md)
+- [End-to-end benchmark tests](tests/test_benchmarks_e2e.py)
+- [AWS Braket compilation and execution tests](tests/test_braket_63_matrix.py)
+- [Contributing guide](CONTRIBUTING.md)
 
 ## License
 
